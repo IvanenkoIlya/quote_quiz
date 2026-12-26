@@ -79,7 +79,6 @@ onUnmounted(() => {
     <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="onPick" />
   </div>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
-  <p class="note">The file stays in this browser. It's never uploaded.</p>
   <button type="button" :disabled="loading" @click="load(loadSampleExport)">
     Try it with sample quotes
   </button>

@@ -10,9 +10,14 @@
   /* How long everything takes to change when an answer is revealed. */
   --reveal-time: 0.5s;
 
+  /* How long a page takes to fade out, and then the next one to fade in. */
+  --page-time: 0.12s;
+
   color-scheme: dark;
-  /* Scales everything with the screen, so it stays readable on a TV. */
-  font-size: clamp(16px, 1.25vw, 48px);
+  /* Scales everything with the window, by treating it as at least 80rem wide and 45rem tall.
+     --fit is set by fit-page.ts, to shrink pages that are still too big. */
+  font-size: calc(min(100vw / 80, 100vh / 45) * var(--fit, 1));
+  overflow: hidden;
   font-family: system-ui, sans-serif;
   line-height: 1.4;
   color: var(--text);
@@ -22,6 +27,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --reveal-time: 0s;
+    --page-time: 0s;
   }
 }
 
@@ -31,6 +37,11 @@
   box-sizing: border-box;
 }
 
+/* While fit-page.ts is measuring. */
+.fitting * {
+  transition: none !important;
+}
+
 body,
 h1,
 h2,
@@ -38,7 +49,7 @@ p {
   margin: 0;
 }
 
-main {
+.page {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -115,7 +126,8 @@ button:disabled {
   cursor: default;
 }
 
-button:focus-visible {
+button:focus-visible,
+input:focus-visible {
   outline: 0.25rem solid var(--text);
   outline-offset: 0.25rem;
 }
@@ -128,5 +140,16 @@ button:focus-visible {
 
 .fade-enter-from,
 .fade-leave-to {
+  opacity: 0;
+}
+
+/* For the fade between pages, in App.vue. */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity var(--page-time) ease;
+}
+
+.page-enter-from,
+.page-leave-to {
   opacity: 0;
 }

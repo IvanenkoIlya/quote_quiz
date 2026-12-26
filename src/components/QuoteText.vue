@@ -1,32 +1,16 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
+import { onMounted, watch } from 'vue'
+import { fitPage } from '../lib/fit-page'
 
 const props = defineProps<{ text: string }>()
 
-const MAX_REM = 4
-const MIN_REM = 1
-const element = useTemplateRef('element')
-
-/** Shrinks the quote until the whole page fits on screen, so the buttons are always visible. */
-function fit() {
-  if (!element.value) return
-  const page = document.documentElement
-  for (let size = MAX_REM; size >= MIN_REM; size -= 0.25) {
-    element.value.style.fontSize = `${size}rem`
-    if (page.scrollHeight <= page.clientHeight) break
-  }
-}
-
-onMounted(() => {
-  fit()
-  window.addEventListener('resize', fit)
-})
-onUnmounted(() => window.removeEventListener('resize', fit))
-watch(() => props.text, fit, { flush: 'post' })
+// The size is chosen there: as large as possible, with the whole page still on screen.
+onMounted(fitPage)
+watch(() => props.text, fitPage, { flush: 'post' })
 </script>
 
 <template>
-  <blockquote ref="element">{{ text }}</blockquote>
+  <blockquote data-fit-text>{{ text }}</blockquote>
 </template>
 
 <style scoped>

@@ -10,7 +10,13 @@ const props = defineProps<{ quizExport: QuizExport }>()
 
 const STEP = 5
 
-const people = computed(() => quotedPeople(props.quizExport))
+/** People with a picture first, then alphabetical. Not by quote count, which would be a spoiler. */
+const people = computed(() =>
+  quotedPeople(props.quizExport).sort(
+    (a, b) =>
+      Number(b.avatar_url !== null) - Number(a.avatar_url !== null) || a.name.localeCompare(b.name),
+  ),
+)
 const availableQuotes = computed(
   () => props.quizExport.quotes.filter((q) => store.includedIds.includes(q.person_id)).length,
 )
@@ -37,6 +43,23 @@ function changeCount(direction: 1 | -1) {
   store.questionCount = Math.max(1, Math.min(next, availableQuotes.value))
 }
 
+/** Uses the typed number, or the nearest one that's possible. Anything else is undone. */
+function typeCount(event: Event) {
+  const input = event.target as HTMLInputElement
+  const text = input.value.trim()
+  if (/^\d+$/.test(text)) {
+    store.allQuestions = false
+    store.questionCount = Math.max(1, Math.min(Number(text), availableQuotes.value))
+  }
+  // Vue only updates the box if the count changed, which it may not have.
+  input.value = String(store.questionCount)
+}
+
+/** So that typing replaces the number. */
+function selectText(event: Event) {
+  ;(event.target as HTMLInputElement).select()
+}
+
 function chooseAll() {
   store.allQuestions = true
   store.questionCount = Math.max(1, availableQuotes.value)
@@ -50,53 +73,65 @@ function chooseAll() {
     {{ quizExport.quotes.length }} quotes
   </p>
 
-  <section>
-    <h2>Who's in the quiz?</h2>
-    <div class="people">
-      <button
-        v-for="person in people"
-        :key="person.id"
-        type="button"
-        class="person"
-        :aria-pressed="store.includedIds.includes(person.id)"
-        @click="toggle(person.id)"
-      >
-        <PersonAvatar :person="person" />
-        <span class="name">{{ person.name }}</span>
-        <span class="count">{{ person.quote_count }}</span>
-      </button>
-    </div>
-    <p v-if="!enoughPeople" class="warning" role="alert">
-      Pick at least {{ OPTION_COUNT }} people, so every question has {{ OPTION_COUNT }} answers.
-    </p>
-  </section>
+  <div class="columns">
+    <section>
+      <h2>Who's in the quiz?</h2>
+      <div class="people">
+        <div class="list" data-scroll-box>
+          <button
+            v-for="person in people"
+            :key="person.id"
+            type="button"
+            class="person"
+            :aria-pressed="store.includedIds.includes(person.id)"
+            @click="toggle(person.id)"
+          >
+            <PersonAvatar :person="person" />
+            <span class="name">{{ person.name }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-  <section>
-    <h2>How many questions?</h2>
-    <div class="stepper">
-      <button
-        type="button"
-        aria-label="Fewer questions"
-        :disabled="store.questionCount <= 1"
-        @click="changeCount(-1)"
-      >
-        −
-      </button>
-      <output>{{ store.questionCount }}</output>
-      <button
-        type="button"
-        aria-label="More questions"
-        :disabled="store.questionCount >= availableQuotes"
-        @click="changeCount(1)"
-      >
-        +
-      </button>
-      <button type="button" class="all" :aria-pressed="store.allQuestions" @click="chooseAll">
-        All
-      </button>
-    </div>
-    <p class="note">{{ availableQuotes }} quotes available</p>
-  </section>
+    <section>
+      <h2>How many questions?</h2>
+      <div class="stepper">
+        <button
+          type="button"
+          aria-label="Fewer questions"
+          :disabled="store.questionCount <= 1"
+          @click="changeCount(-1)"
+        >
+          −
+        </button>
+        <input
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-label="Number of questions"
+          :value="store.questionCount"
+          @change="typeCount"
+          @focus="selectText"
+          @click="selectText"
+        />
+        <button
+          type="button"
+          aria-label="More questions"
+          :disabled="store.questionCount >= availableQuotes"
+          @click="changeCount(1)"
+        >
+          +
+        </button>
+        <button type="button" class="all" :aria-pressed="store.allQuestions" @click="chooseAll">
+          All
+        </button>
+      </div>
+      <p class="note">{{ availableQuotes }} quotes available</p>
+      <p v-if="!enoughPeople" class="warning" role="alert">
+        Pick at least {{ OPTION_COUNT }} people, so every question has {{ OPTION_COUNT }} answers.
+      </p>
+    </section>
+  </div>
 
   <div class="actions">
     <button type="button" @click="closeExport">Load a different file</button>
@@ -119,46 +154,82 @@ section {
   gap: 1rem;
 }
 
-.people {
+.columns {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: center;
-  gap: 1rem;
-  max-width: 64rem;
+  gap: 2rem 5rem;
+  width: 100%;
+}
+
+.people {
+  min-width: 20rem;
+  max-width: min(100%, 40rem);
+  padding: 0.5rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+/* Separate from the box around it, so that the scroll bar stays clear of the rounded corners.
+   Everyone gets the width of the longest name. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  /* Cuts a row in half when there are more people, to show that the list scrolls. */
+  max-height: 20rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.25rem;
+  overflow-y: auto;
+  scrollbar-color: var(--muted) transparent;
 }
 
 .person {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.75rem;
-  max-width: 100%;
-  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  gap: 1rem;
+  padding: 0.4rem 1.5rem 0.4rem 0.5rem;
   border-radius: 3rem;
+  text-align: left;
+}
+
+.person,
+.person > * {
+  transition: 0.2s ease;
+  transition-property: border-color, background-color, opacity;
+}
+
+/* On top of the border, because the list would cut off an outline around it. */
+.person:focus-visible {
+  outline-offset: -0.25rem;
 }
 
 .person[aria-pressed='true'] {
   border-color: var(--accent);
-  background: var(--surface);
+  background: var(--background);
 }
 
+/* Darkens the contents instead of the whole pill, so the keyboard outline stays bright. */
 .person[aria-pressed='false'] {
-  border-style: dashed;
-  color: var(--muted);
+  border-color: transparent;
+  /* Slightly darker than the box. */
+  background: color-mix(in srgb, var(--surface), var(--background) 40%);
 }
 
-.person[aria-pressed='false'] .name {
-  text-decoration: line-through;
+.person[aria-pressed='false'] > * {
+  opacity: 0.25;
 }
 
 .name {
+  flex: 1;
   overflow-wrap: anywhere;
 }
 
-.count {
-  color: var(--muted);
-}
-
 .warning {
+  /* Wraps instead of making the column wider, which would move everything sideways. */
+  width: 100%;
+  contain: inline-size;
   color: var(--error);
 }
 
@@ -173,8 +244,15 @@ section {
   background: var(--surface);
 }
 
-.stepper output {
-  min-width: 3ch;
+.stepper input {
+  width: 6rem;
+  padding: 0.25rem;
+  border: 0.15rem solid transparent;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
   font-size: 3rem;
   font-weight: 700;
   line-height: 1;

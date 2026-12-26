@@ -7,14 +7,19 @@ import type { Person } from '../types/quiz-export'
 import PersonAvatar from './PersonAvatar.vue'
 import QuoteCard from './QuoteCard.vue'
 
-const props = defineProps<{ question: Question; people: Person[] }>()
+const props = defineProps<{
+  question: Question
+  /** A prop, because the store has already moved on while this page fades out. */
+  index: number
+  people: Person[]
+}>()
 
 const chosenId = ref<string | null>(null)
 const revealed = computed(() => chosenId.value !== null)
 /** The Next button waits for this, so a double press of Enter can't skip the reveal. */
 const revealFinished = ref(false)
 const correct = computed(() => chosenId.value === props.question.quote.person_id)
-const isLast = computed(() => store.questionIndex + 1 === store.questions.length)
+const isLast = computed(() => props.index + 1 === store.questions.length)
 
 function choose(id: string) {
   if (revealed.value) return
@@ -33,10 +38,7 @@ function optionClass(id: string) {
 <template>
   <div class="question">
     <div class="top-bar">
-      <p>
-        Question {{ store.questionIndex + 1 }} of {{ store.questions.length }} ·
-        {{ store.correctCount }} correct
-      </p>
+      <p>Question {{ index + 1 }} of {{ store.questions.length }}</p>
       <button type="button" @click="endQuiz">Skip quiz</button>
     </div>
 
@@ -49,9 +51,9 @@ function optionClass(id: string) {
 
     <div class="options">
       <button
-        v-for="(person, index) in question.options"
+        v-for="(person, position) in question.options"
         :key="person.id"
-        v-focus="index === 0"
+        v-focus="position === 0"
         type="button"
         :class="optionClass(person.id)"
         :disabled="revealed"
