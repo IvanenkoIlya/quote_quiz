@@ -42,12 +42,15 @@ function optionClass(id: string) {
       <button type="button" @click="endQuiz">Skip quiz</button>
     </div>
 
-    <QuoteCard
-      :quote="question.quote"
-      :people="people"
-      :revealed="revealed"
-      @reveal-finished="revealFinished = true"
-    />
+    <!-- Takes all the space that the rest leaves, so the answers stay put whatever the card does. -->
+    <div class="stage">
+      <QuoteCard
+        :quote="question.quote"
+        :people="people"
+        :revealed="revealed"
+        @reveal-finished="revealFinished = true"
+      />
+    </div>
 
     <div class="options">
       <button
@@ -80,7 +83,16 @@ function optionClass(id: string) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1;
   gap: 1.5rem;
+  width: 100%;
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
   width: 100%;
 }
 
@@ -95,7 +107,7 @@ function optionClass(id: string) {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding-block: 0.5rem;
+  padding-block: 0.75rem;
   font-size: 1.75rem;
   text-align: left;
   transition-property: border-color, background-color, color, opacity;
@@ -128,6 +140,6 @@ function optionClass(id: string) {
 
 /* Always takes up space, so the page doesn't jump on the reveal. */
 .next {
-  min-height: 3.75rem;
+  height: 3.75rem;
 }
 </style>

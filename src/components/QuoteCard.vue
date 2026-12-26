@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import type { Person, Quote } from '../types/quiz-export'
 import PersonAvatar from './PersonAvatar.vue'
 import QuoteText from './QuoteText.vue'
@@ -11,15 +11,20 @@ const props = defineProps<{
   revealed: boolean
 }>()
 
-/** Sent when the attribution has faded in, which is the last part of the reveal. */
+/** Sent when the attributions have faded in, the last part of the reveal. */
 const emit = defineEmits<{ revealFinished: [] }>()
 
-const speaker = computed(() => findPerson(props.quote.person_id)!)
-const quotedBy = computed(() => findPerson(props.quote.quoted_by_id)?.name ?? 'Unknown')
+/** The quote in the text. When the quote changes, this follows once the old text has faded out. */
+const shownQuote = shallowRef(props.quote)
+
+/** Changes straight away, so the avatars can fade while the text changes. */
+const pictured = computed(() => findPerson(props.quote.person_id)!)
+const speaker = computed(() => findPerson(shownQuote.value.person_id)!)
+const quotedBy = computed(() => findPerson(shownQuote.value.quoted_by_id)?.name ?? 'Unknown')
 
 /** Empty if the timestamp can't be read. */
 const date = computed(() => {
-  const parsed = new Date(props.quote.timestamp)
+  const parsed = new Date(shownQuote.value.timestamp)
   if (Number.isNaN(parsed.getTime())) return ''
   return parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
 })
@@ -27,27 +32,99 @@ const date = computed(() => {
 function findPerson(id: string | null) {
   return props.people.find((person) => person.id === id)
 }
+
+/*
+ * Changing to another quote: the old text fades out, the box changes size, the new text fades in.
+ * In milliseconds, and the text's fade happens twice.
+ */
+const TEXT_FADE = 80
+const RESIZE = 170
+const textFade = `${TEXT_FADE}ms`
+
+const card = useTemplateRef('card')
+const textVisible = ref(true)
+let fadingOut = false
+let resizing: Animation | undefined
+
+watch(
+  () => props.quote,
+  async () => {
+    // The change that's already under way will pick up the latest quote.
+    if (fadingOut) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shownQuote.value = props.quote
+      return
+    }
+    if (textVisible.value) {
+      textVisible.value = false
+      fadingOut = true
+      await new Promise((resolve) => setTimeout(resolve, TEXT_FADE))
+      fadingOut = false
+    }
+    if (await swapQuote()) textVisible.value = true
+  },
+)
+onUnmounted(() => resizing?.cancel())
+
+/** Puts the new text in and resizes the box to fit it. False if another change interrupted it. */
+async function swapQuote(): Promise<boolean> {
+  if (!card.value) return false
+  // Partway through a resize, this is the current size, so the next one carries on from there.
+  const from = card.value.getBoundingClientRect()
+  resizing?.cancel()
+
+  shownQuote.value = props.quote
+  // By then QuoteText has picked its text size as well.
+  await nextTick()
+  if (!card.value) return false
+  const to = card.value.getBoundingClientRect()
+  // The page may have been scaled differently for the old quote. This keeps the box on screen.
+  const space = card.value.parentElement!.getBoundingClientRect()
+
+  resizing = card.value.animate(
+    [
+      {
+        width: `${Math.min(from.width, space.width)}px`,
+        height: `${Math.min(from.height, space.height)}px`,
+      },
+      { width: `${to.width}px`, height: `${to.height}px` },
+    ],
+    { duration: RESIZE, easing: 'ease-in-out' },
+  )
+  return resizing.finished.then(
+    () => true,
+    () => false,
+  )
+}
 </script>
 
 <template>
-  <figure class="card" :class="{ revealed }">
+  <figure ref="card" class="card" :class="{ revealed }">
     <div class="picture">
-      <!-- The keys make these two separate elements, so that one fades into the other. -->
+      <!-- The keys make each person a separate element, so that one fades into the other. -->
       <Transition name="fade">
-        <PersonAvatar v-if="revealed" key="speaker" :person="speaker" />
+        <PersonAvatar v-if="revealed" :key="pictured.id" :person="pictured" />
         <PersonAvatar v-else key="mystery" :person="null" />
       </Transition>
     </div>
-    <QuoteText class="text" :text="quote.quote" />
-    <figcaption>
-      <div class="clip">
-        <Transition name="fade" @after-enter="emit('revealFinished')">
+
+    <div class="header">
+      <div class="clip" :class="{ hidden: !textVisible }">
+        <Transition name="fade">
           <p v-if="revealed" class="attribution">
-            <strong>— {{ speaker.name }}</strong>
-            <span class="details">
-              Quoted by {{ quotedBy }}<template v-if="date"> · {{ date }}</template>
-            </span>
+            <strong>{{ speaker.name }}</strong>
+            <span class="faded">{{ date }}</span>
           </p>
+        </Transition>
+      </div>
+    </div>
+
+    <QuoteText class="text" :class="{ hidden: !textVisible }" :text="shownQuote.quote" />
+
+    <figcaption>
+      <div class="clip" :class="{ hidden: !textVisible }">
+        <Transition name="fade" @after-enter="emit('revealFinished')">
+          <p v-if="revealed" class="attribution faded">Quoted by {{ quotedBy }}</p>
         </Transition>
       </div>
     </figcaption>
@@ -56,18 +133,21 @@ function findPerson(id: string | null) {
 
 <style scoped>
 .card {
-  --attribution-height: 2.25rem;
+  --avatar-size: 6rem;
+  --header-height: 2.25rem;
+  --footer-height: 1.75rem;
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  /* The quote's row takes any change in height. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
   column-gap: 2rem;
   width: fit-content;
   min-width: min(100%, 56rem);
   max-width: min(100%, 76rem);
-  /* Reserves the attribution's space around the box. The box grows into it on the reveal, so the
-     rest of the page stays still. */
-  margin: calc(var(--attribution-height) / 2) 0;
+  /* Reserves space above for the header and below for the footer. The box grows into it on the
+     reveal, so the quote and the rest of the page stay still. */
+  margin: var(--header-height) 0 var(--footer-height);
   padding: 1rem 2rem;
   border-radius: 1.5rem;
   background: var(--surface);
@@ -81,8 +161,10 @@ function findPerson(id: string | null) {
 
 .picture {
   display: grid;
+  grid-row: 1 / 3;
+  align-self: start;
   /* The avatar is twice its font size. */
-  font-size: 3rem;
+  font-size: calc(var(--avatar-size) / 2);
 }
 
 /* Both avatars share one spot while they fade. */
@@ -90,16 +172,25 @@ function findPerson(id: string | null) {
   grid-area: 1 / 1;
 }
 
-/* Opens from no height to the height of the attribution. */
+.text {
+  grid-column: 2;
+  /* At least as tall as the avatar, so the avatar never adds to the height of the box. */
+  align-content: center;
+  min-height: var(--avatar-size);
+}
+
+/* These open from no height to the height of their text. */
+.header,
 figcaption {
   display: grid;
-  grid-column: 1 / -1;
   grid-template-rows: 0fr;
-  /* Keeps a long attribution from making the box wider on the reveal. */
+  grid-column: 2;
+  /* Keeps long names from making the box wider on the reveal. */
   contain: inline-size;
   transition: grid-template-rows var(--reveal-time) ease;
 }
 
+.revealed .header,
 .revealed figcaption {
   grid-template-rows: 1fr;
 }
@@ -109,20 +200,36 @@ figcaption {
   overflow: hidden;
 }
 
+/* For changing to another quote. */
+.text,
+.clip {
+  transition: opacity v-bind(textFade) ease;
+}
+
+.hidden {
+  opacity: 0;
+}
+
 .attribution {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0 1rem;
-  min-height: var(--attribution-height);
-  padding-top: 0.5rem;
-  font-size: 1.25rem;
-  text-align: right;
   overflow-wrap: anywhere;
 }
 
-.details {
+.header .attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  min-height: var(--header-height);
+  font-size: 1.5rem;
+}
+
+figcaption .attribution {
+  min-height: var(--footer-height);
+  padding-top: 0.35rem;
+  text-align: right;
+}
+
+.faded {
   color: var(--muted);
   font-size: 1rem;
 }

@@ -76,4 +76,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, { capture: tr
   justify-content: center;
   width: 100%;
 }
+
+/* The avatars fade while the text fades out and the box resizes. See QuoteCard.vue. */
+@media (prefers-reduced-motion: no-preference) {
+  .quote {
+    --reveal-time: 0.25s;
+  }
+}
 </style>
