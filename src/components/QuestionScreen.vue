@@ -1,0 +1,131 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { vFocus } from '../lib/focus'
+import type { Question } from '../lib/quiz'
+import { endQuiz, nextQuestion, store } from '../store'
+import type { Person } from '../types/quiz-export'
+import PersonAvatar from './PersonAvatar.vue'
+import QuoteCard from './QuoteCard.vue'
+
+const props = defineProps<{ question: Question; people: Person[] }>()
+
+const chosenId = ref<string | null>(null)
+const revealed = computed(() => chosenId.value !== null)
+/** The Next button waits for this, so a double press of Enter can't skip the reveal. */
+const revealFinished = ref(false)
+const correct = computed(() => chosenId.value === props.question.quote.person_id)
+const isLast = computed(() => store.questionIndex + 1 === store.questions.length)
+
+function choose(id: string) {
+  if (revealed.value) return
+  chosenId.value = id
+  store.answeredCount++
+  if (correct.value) store.correctCount++
+}
+
+function optionClass(id: string) {
+  if (!revealed.value) return ''
+  if (id === props.question.quote.person_id) return 'right'
+  return id === chosenId.value ? 'wrong' : 'other'
+}
+</script>
+
+<template>
+  <div class="question">
+    <div class="top-bar">
+      <p>
+        Question {{ store.questionIndex + 1 }} of {{ store.questions.length }} ·
+        {{ store.correctCount }} correct
+      </p>
+      <button type="button" @click="endQuiz">Skip quiz</button>
+    </div>
+
+    <QuoteCard
+      :quote="question.quote"
+      :people="people"
+      :revealed="revealed"
+      @reveal-finished="revealFinished = true"
+    />
+
+    <div class="options">
+      <button
+        v-for="(person, index) in question.options"
+        :key="person.id"
+        v-focus="index === 0"
+        type="button"
+        :class="optionClass(person.id)"
+        :disabled="revealed"
+        @click="choose(person.id)"
+      >
+        <PersonAvatar :person="person" />
+        <span class="name">{{ person.name }}</span>
+      </button>
+    </div>
+
+    <div class="next">
+      <Transition name="fade">
+        <button v-if="revealFinished" v-focus type="button" class="primary" @click="nextQuestion">
+          {{ isLast ? 'See the results' : 'Next question' }}
+        </button>
+      </Transition>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* Tighter than other pages, to leave more room for long quotes. */
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: min(100%, 56rem);
+}
+
+.options button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  font-size: 1.75rem;
+  text-align: left;
+  transition-property: border-color, background-color, color, opacity;
+  transition-duration: var(--reveal-time);
+}
+
+/* Keeps the answer readable: disabled buttons are faded by default. */
+.options button:disabled {
+  opacity: 1;
+}
+
+.options button.right {
+  border-color: var(--correct);
+  background: var(--correct);
+  color: var(--background);
+}
+
+.options button.wrong {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.options button.other {
+  opacity: 0.4;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+/* Always takes up space, so the page doesn't jump on the reveal. */
+.next {
+  min-height: 3.75rem;
+}
+</style>

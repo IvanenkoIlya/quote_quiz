@@ -9,9 +9,7 @@
     {
       "id": "1",
       "name": "Alex",
-      "aliases": [
-        "Al"
-      ],
+      "aliases": ["Al"],
       "avatar_url": "https://cdn.discordapp.com/embed/avatars/0.png",
       "quote_count": 8,
       "quotes_added": 6
@@ -27,10 +25,7 @@
     {
       "id": "3",
       "name": "Cam",
-      "aliases": [
-        "Cammy",
-        "C"
-      ],
+      "aliases": ["Cammy", "C"],
       "avatar_url": "https://cdn.discordapp.com/embed/avatars/1.png",
       "quote_count": 3,
       "quotes_added": 3
@@ -38,9 +33,7 @@
     {
       "id": "4",
       "name": "Eli",
-      "aliases": [
-        "Elijah"
-      ],
+      "aliases": ["Elijah"],
       "avatar_url": "https://cdn.discordapp.com/embed/avatars/3.png",
       "quote_count": 3,
       "quotes_added": 2
@@ -56,9 +49,7 @@
     {
       "id": "6",
       "name": "Gus",
-      "aliases": [
-        "Gustavo"
-      ],
+      "aliases": ["Gustavo"],
       "avatar_url": null,
       "quote_count": 1,
       "quotes_added": 0

@@ -110,8 +110,4 @@ onUnmounted(() => {
   color: var(--background);
   overflow-wrap: anywhere;
 }
-
-.note {
-  color: var(--muted);
-}
 </style>

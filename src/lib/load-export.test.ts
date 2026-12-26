@@ -11,12 +11,31 @@ function validExport() {
     exported_at: '2026-12-25T18:00:00',
     quote_count: 2,
     people: [
-      { id: '1', name: 'Alex', aliases: ['Al'], avatar_url: 'https://example.com/a.png', quote_count: 2, quotes_added: 1 },
+      {
+        id: '1',
+        name: 'Alex',
+        aliases: ['Al'],
+        avatar_url: 'https://example.com/a.png',
+        quote_count: 2,
+        quotes_added: 1,
+      },
       { id: '2', name: 'Dana', aliases: [], avatar_url: null, quote_count: 0, quotes_added: 0 },
     ],
     quotes: [
-      { id: '1', person_id: '1', quote: 'Hello', timestamp: '2026-01-09T00:00:00', quoted_by_id: '1' },
-      { id: '2', person_id: '1', quote: 'Bye', timestamp: '2026-03-14T21:05:12.418233', quoted_by_id: null },
+      {
+        id: '1',
+        person_id: '1',
+        quote: 'Hello',
+        timestamp: '2026-01-09T00:00:00',
+        quoted_by_id: '1',
+      },
+      {
+        id: '2',
+        person_id: '1',
+        quote: 'Bye',
+        timestamp: '2026-03-14T21:05:12.418233',
+        quoted_by_id: null,
+      },
     ],
   }
 }
@@ -58,12 +77,17 @@ describe('parseExport', () => {
     expect(() => parseExport('{"schema_version": 2}')).toThrow('export version 2')
   })
 
-  it.each(['server_id', 'server_name', 'timeframe', 'exported_at', 'quote_count', 'people', 'quotes'])(
-    'requires top-level %s',
-    (field) => {
-      expect(parseWith((d) => delete d[field])).toThrow(`"${field}" should be`)
-    },
-  )
+  it.each([
+    'server_id',
+    'server_name',
+    'timeframe',
+    'exported_at',
+    'quote_count',
+    'people',
+    'quotes',
+  ])('requires top-level %s', (field) => {
+    expect(parseWith((d) => delete d[field])).toThrow(`"${field}" should be`)
+  })
 
   it.each(['id', 'name', 'aliases', 'avatar_url', 'quote_count', 'quotes_added'])(
     'requires person %s',
@@ -80,7 +104,9 @@ describe('parseExport', () => {
   )
 
   it('rejects fields of the wrong type', () => {
-    expect(parseWith((d) => (d.server_id = 100))).toThrow('"server_id" should be text, but it is a number')
+    expect(parseWith((d) => (d.server_id = 100))).toThrow(
+      '"server_id" should be text, but it is a number',
+    )
     expect(parseWith((d) => (d.people[0].aliases = [1]))).toThrow('"people[0].aliases[0]"')
     expect(parseWith((d) => (d.quotes[0] = null))).toThrow('"quotes[0]" should be an object')
   })
@@ -110,7 +136,9 @@ describe('sample-quotes.json', () => {
     expect(sample.quote_count).toBe(sample.quotes.length)
     for (const person of sample.people) {
       expect(person.quote_count).toBe(sample.quotes.filter((q) => q.person_id === person.id).length)
-      expect(person.quotes_added).toBe(sample.quotes.filter((q) => q.quoted_by_id === person.id).length)
+      expect(person.quotes_added).toBe(
+        sample.quotes.filter((q) => q.quoted_by_id === person.id).length,
+      )
     }
   })
 
