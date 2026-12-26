@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { createQuestions, quotedPeople, type Question } from './lib/quiz'
+import { createQuestions, quotedPeople, type Mix, type Order, type Question } from './lib/quiz'
 import type { QuizExport } from './types/quiz-export'
 
 /** In the order they're shown. */
@@ -20,6 +20,10 @@ export const store = reactive({
   questionCount: 10,
   /** Use every available quote, even when the included people change. */
   allQuestions: false,
+  mix: 'even' as Mix,
+  order: 'shuffled' as Order,
+  /** Whether players can ask for hints: when it was said, then who quoted it. */
+  hints: true,
   questions: [] as Question[],
   questionIndex: 0,
   /** Lower than the number of questions if the quiz was skipped. */
@@ -43,7 +47,12 @@ export function closeExport() {
 
 export function startQuiz() {
   if (!store.quizExport) return
-  store.questions = createQuestions(store.quizExport, store.includedIds, store.questionCount)
+  store.questions = createQuestions(store.quizExport, {
+    includedIds: store.includedIds,
+    count: store.questionCount,
+    mix: store.mix,
+    order: store.order,
+  })
   store.questionIndex = 0
   store.answeredCount = 0
   store.correctCount = 0

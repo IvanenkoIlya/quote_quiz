@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { vFocus } from '../lib/focus'
 import type { Question } from '../lib/quiz'
 import { endQuiz, nextQuestion, store } from '../store'
@@ -20,6 +20,20 @@ const revealed = computed(() => chosenId.value !== null)
 const revealFinished = ref(false)
 const correct = computed(() => chosenId.value === props.question.quote.person_id)
 const isLast = computed(() => props.index + 1 === store.questions.length)
+
+const HINTS = ['Hint: when was it said?', 'Hint: who quoted it?']
+const hintsShown = ref(0)
+const nextHint = computed(() =>
+  store.hints && !revealed.value ? HINTS[hintsShown.value] : undefined,
+)
+const options = useTemplateRef('options')
+
+function showHint() {
+  if (!nextHint.value) return
+  hintsShown.value++
+  // The button goes away after the last hint, which would lose the keyboard focus.
+  if (!nextHint.value) options.value?.querySelector('button')?.focus()
+}
 
 function choose(id: string) {
   if (revealed.value) return
@@ -48,11 +62,12 @@ function optionClass(id: string) {
         :quote="question.quote"
         :people="people"
         :revealed="revealed"
+        :hints="hintsShown"
         @reveal-finished="revealFinished = true"
       />
     </div>
 
-    <div class="options">
+    <div ref="options" class="options">
       <button
         v-for="(person, position) in question.options"
         :key="person.id"
@@ -72,6 +87,7 @@ function optionClass(id: string) {
         <button v-if="revealFinished" v-focus type="button" class="primary" @click="nextQuestion">
           {{ isLast ? 'See the results' : 'Next question' }}
         </button>
+        <button v-else-if="nextHint" type="button" @click="showHint">{{ nextHint }}</button>
       </Transition>
     </div>
   </div>

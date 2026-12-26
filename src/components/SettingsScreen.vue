@@ -4,6 +4,7 @@ import { vFocus } from '../lib/focus'
 import { OPTION_COUNT, quotedPeople } from '../lib/quiz'
 import { closeExport, store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
+import OptionPicker from './OptionPicker.vue'
 import PersonAvatar from './PersonAvatar.vue'
 
 const props = defineProps<{ quizExport: QuizExport }>()
@@ -126,10 +127,54 @@ function chooseAll() {
           All
         </button>
       </div>
-      <p class="note">{{ availableQuotes }} quotes available</p>
-      <p v-if="!enoughPeople" class="warning" role="alert">
+      <p v-if="enoughPeople" class="note">{{ availableQuotes }} quotes available</p>
+      <p v-else class="warning" role="alert">
         Pick at least {{ OPTION_COUNT }} people, so every question has {{ OPTION_COUNT }} answers.
       </p>
+
+      <div class="options">
+        <OptionPicker
+          v-model="store.mix"
+          label="Mix"
+          :options="[
+            {
+              value: 'even',
+              label: 'Even',
+              description: 'Everyone comes up about equally often, however many quotes they have.',
+            },
+            {
+              value: 'random',
+              label: 'Random',
+              description: 'Picks any quotes, so people with more quotes come up more often.',
+            },
+          ]"
+        />
+        <OptionPicker
+          v-model="store.order"
+          label="Order"
+          :options="[
+            { value: 'shuffled', label: 'Shuffled', description: 'Mixes up old and new quotes.' },
+            {
+              value: 'chronological',
+              label: 'Oldest first',
+              description: 'Goes from the oldest quote to the newest.',
+            },
+          ]"
+        />
+        <OptionPicker
+          v-model="store.hints"
+          label="Hints"
+          :options="[
+            {
+              value: true,
+              label: 'On',
+              description:
+                'Adds a hint button. It shows when the quote was said, then who quoted it.',
+            },
+            { value: false, label: 'Off', description: 'No hints, just the quote and the names.' },
+          ]"
+        />
+      </div>
     </section>
   </div>
 
@@ -231,6 +276,13 @@ section {
   width: 100%;
   contain: inline-size;
   color: var(--error);
+}
+
+.options {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1rem;
 }
 
 .stepper {

@@ -4,12 +4,17 @@ import type { Person, Quote } from '../types/quiz-export'
 import PersonAvatar from './PersonAvatar.vue'
 import QuoteText from './QuoteText.vue'
 
-const props = defineProps<{
-  quote: Quote
-  people: Person[]
-  /** Whether to show who said it. Until then, nothing on the card may give it away. */
-  revealed: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    quote: Quote
+    people: Person[]
+    /** Whether to show who said it. Until then, nothing on the card may give it away. */
+    revealed: boolean
+    /** Before the reveal: 1 shows when it was said, and 2 also shows who quoted it. */
+    hints?: number
+  }>(),
+  { hints: 0 },
+)
 
 /** Sent when the attributions have faded in, the last part of the reveal. */
 const emit = defineEmits<{ revealFinished: [] }>()
@@ -20,6 +25,9 @@ const shownQuote = shallowRef(props.quote)
 /** Changes straight away, so the avatars can fade while the text changes. */
 const pictured = computed(() => findPerson(props.quote.person_id)!)
 const speaker = computed(() => findPerson(shownQuote.value.person_id)!)
+const headerOpen = computed(() => props.revealed || props.hints >= 1)
+const footerOpen = computed(() => props.revealed || props.hints >= 2)
+
 const quotedBy = computed(() => findPerson(shownQuote.value.quoted_by_id)?.name ?? 'Unknown')
 
 /** Empty if the timestamp can't be read. */
@@ -99,7 +107,7 @@ async function swapQuote(): Promise<boolean> {
 </script>
 
 <template>
-  <figure ref="card" class="card" :class="{ revealed }">
+  <figure ref="card" class="card" :class="{ 'header-open': headerOpen, 'footer-open': footerOpen }">
     <div class="picture">
       <!-- The keys make each person a separate element, so that one fades into the other. -->
       <Transition name="fade">
@@ -110,10 +118,15 @@ async function swapQuote(): Promise<boolean> {
 
     <div class="header">
       <div class="clip" :class="{ hidden: !textVisible }">
-        <Transition name="fade">
-          <p v-if="revealed" class="attribution">
+        <!-- After a hint, the reveal fades from one line to the other. -->
+        <Transition name="fade" @after-enter="revealed && emit('revealFinished')">
+          <p v-if="revealed" key="revealed" class="attribution">
             <strong>{{ speaker.name }}</strong>
             <span class="faded">{{ date }}</span>
+          </p>
+          <p v-else-if="headerOpen" key="hint" class="attribution">
+            <strong>???</strong>
+            <span class="faded">{{ date || 'Date unknown' }}</span>
           </p>
         </Transition>
       </div>
@@ -123,8 +136,8 @@ async function swapQuote(): Promise<boolean> {
 
     <figcaption>
       <div class="clip" :class="{ hidden: !textVisible }">
-        <Transition name="fade" @after-enter="emit('revealFinished')">
-          <p v-if="revealed" class="attribution faded">Quoted by {{ quotedBy }}</p>
+        <Transition name="fade">
+          <p v-if="footerOpen" class="attribution faded">Quoted by {{ quotedBy }}</p>
         </Transition>
       </div>
     </figcaption>
@@ -155,8 +168,12 @@ async function swapQuote(): Promise<boolean> {
   transition: margin var(--reveal-time) ease;
 }
 
-.card.revealed {
-  margin-block: 0;
+.card.header-open {
+  margin-top: 0;
+}
+
+.card.footer-open {
+  margin-bottom: 0;
 }
 
 .picture {
@@ -190,12 +207,13 @@ figcaption {
   transition: grid-template-rows var(--reveal-time) ease;
 }
 
-.revealed .header,
-.revealed figcaption {
+.header-open .header,
+.footer-open figcaption {
   grid-template-rows: 1fr;
 }
 
 .clip {
+  display: grid;
   min-height: 0;
   overflow: hidden;
 }
@@ -211,6 +229,8 @@ figcaption {
 }
 
 .attribution {
+  /* Both header lines share one spot while they fade. */
+  grid-area: 1 / 1;
   overflow-wrap: anywhere;
 }
 
