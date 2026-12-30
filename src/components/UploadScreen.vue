@@ -97,7 +97,7 @@ onUnmounted(() => {
 }
 
 .drop-zone.dragging {
-  border-color: var(--accent);
+  border-color: var(--accent-light);
   background: var(--surface);
 }
 
@@ -106,7 +106,6 @@ onUnmounted(() => {
   padding: 1rem 1.5rem;
   border-radius: 0.5rem;
   background: var(--error);
-  color: var(--background);
   overflow-wrap: anywhere;
 }
 </style>

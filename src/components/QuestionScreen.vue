@@ -123,6 +123,8 @@ function optionClass(id: string) {
   display: flex;
   align-items: center;
   gap: 1rem;
+  --fill: var(--raised);
+  --fill-hover: var(--control);
   padding-block: 0.75rem;
   font-size: 1.75rem;
   text-align: left;
@@ -136,14 +138,13 @@ function optionClass(id: string) {
 }
 
 .options button.right {
-  border-color: var(--correct);
-  background: var(--correct);
-  color: var(--background);
+  --fill: var(--correct);
 }
 
 .options button.wrong {
-  border-color: var(--error);
-  color: var(--error);
+  --fill: transparent;
+  border-color: var(--error-light);
+  color: var(--error-light);
 }
 
 .options button.other {

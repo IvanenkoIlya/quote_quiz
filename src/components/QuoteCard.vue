@@ -162,7 +162,7 @@ async function swapQuote(): Promise<boolean> {
      reveal, so the quote and the rest of the page stay still. */
   margin: var(--header-height) 0 var(--footer-height);
   padding: 1rem 2rem;
-  border-radius: 1.5rem;
+  border-radius: 0.75rem;
   background: var(--surface);
   text-align: left;
   transition: margin var(--reveal-time) ease;

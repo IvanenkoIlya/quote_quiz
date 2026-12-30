@@ -44,8 +44,8 @@ const initials = computed(() => {
   height: 2em;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--muted);
-  color: var(--background);
+  background: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 

@@ -55,7 +55,7 @@ const rankings = computed(() => [
 
 <style scoped>
 .timeframe {
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 .totals {
@@ -73,7 +73,7 @@ section {
   width: 26rem;
   max-width: 100%;
   padding: 1.5rem;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 

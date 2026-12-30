@@ -40,16 +40,16 @@ button {
   position: relative;
   width: 100%;
   padding: 0.5rem 1rem;
-  border-color: transparent;
-  background: var(--surface);
+  --fill: var(--surface);
+  --fill-hover: var(--raised);
   color: var(--muted);
   transition: 0.2s ease;
   transition-property: border-color, background-color, color;
 }
 
 button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: transparent;
+  --fill: var(--raised);
+  border-color: var(--accent-light);
   color: var(--text);
 }
 
@@ -61,9 +61,9 @@ button[aria-pressed='true'] {
   z-index: 1;
   width: 100%;
   padding: 0.6rem 1rem;
-  border-radius: 0.75rem;
-  background: var(--text);
-  color: var(--background);
+  border-radius: 0.5rem;
+  background: var(--tooltip);
+  color: var(--text);
   font-size: 1.1rem;
   line-height: 1.3;
   text-align: center;
@@ -79,7 +79,7 @@ button::after {
   width: 1.4rem;
   /* Reaches slightly into the tooltip, so that there's no gap. */
   height: 0.7rem;
-  background: var(--text);
+  background: var(--tooltip);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform: translateX(-50%);
 }

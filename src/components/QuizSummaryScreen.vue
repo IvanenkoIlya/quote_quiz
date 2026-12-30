@@ -19,7 +19,7 @@ const skippedCount = computed(() => store.questions.length - store.answeredCount
 
 <style scoped>
 .score {
-  color: var(--accent);
+  color: var(--accent-light);
   font-size: 8rem;
   font-weight: 700;
   line-height: 1;

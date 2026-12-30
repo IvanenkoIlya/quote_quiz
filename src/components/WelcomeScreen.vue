@@ -25,7 +25,7 @@ h1 {
 }
 
 .timeframe {
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 .tagline {

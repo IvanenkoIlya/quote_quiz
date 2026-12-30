@@ -1,11 +1,22 @@
 :root {
-  --background: #14122b;
-  --surface: #262347;
-  --text: #ffffff;
-  --muted: #b9b5dc;
-  --accent: #ffd166;
-  --error: #ff8a8a;
-  --correct: #7ee2a8;
+  /* Discord's dark theme. Panels are darker than the page, and controls are lighter. */
+  --background: #313338;
+  --surface: #2b2d31;
+  --sunken: #1e1f22;
+  --raised: #404249;
+  --control: #4e5058;
+  --control-hover: #6d6f78;
+  --tooltip: #111214;
+  --text: #f2f3f5;
+  --muted: #b5bac1;
+
+  /* The plain colours go behind white text. The light ones are for text and borders. */
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-light: #949cf7;
+  --error: #da373c;
+  --error-light: #fa777c;
+  --correct: #248046;
 
   /* How long everything takes to change when an answer is revealed. */
   --reveal-time: 0.5s;
@@ -105,19 +116,27 @@ h2 {
 
 button {
   padding: 0.75rem 1.75rem;
-  border: 0.15rem solid var(--muted);
-  border-radius: 0.75rem;
-  background: transparent;
+  border: 0.15rem solid transparent;
+  border-radius: 0.5rem;
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: 1.25rem;
   cursor: pointer;
+  transition: background-color 0.17s ease;
+
+  /* To restyle a button, change these instead of its background, so that hovering still works. */
+  --fill: var(--control);
+  --fill-hover: var(--control-hover);
+}
+
+button:hover:enabled {
+  background: var(--fill-hover);
 }
 
 button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--background);
+  --fill: var(--accent);
+  --fill-hover: var(--accent-hover);
   font-weight: 700;
 }
 

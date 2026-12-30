@@ -212,7 +212,7 @@ section {
   min-width: 20rem;
   max-width: min(100%, 40rem);
   padding: 0.5rem;
-  border-radius: 1.5rem;
+  border-radius: 1rem;
   background: var(--surface);
 }
 
@@ -251,15 +251,16 @@ section {
 }
 
 .person[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--background);
+  --fill: var(--raised);
+  --fill-hover: var(--control);
+  border-color: var(--accent-light);
 }
 
 /* Darkens the contents instead of the whole pill, so the keyboard outline stays bright. */
 .person[aria-pressed='false'] {
-  border-color: transparent;
+  --fill-hover: var(--sunken);
   /* Slightly darker than the box. */
-  background: color-mix(in srgb, var(--surface), var(--background) 40%);
+  --fill: color-mix(in srgb, var(--surface), var(--sunken) 40%);
 }
 
 .person[aria-pressed='false'] > * {
@@ -275,7 +276,7 @@ section {
   /* Wraps instead of making the column wider, which would move everything sideways. */
   width: 100%;
   contain: inline-size;
-  color: var(--error);
+  color: var(--error-light);
 }
 
 .options {
@@ -292,16 +293,16 @@ section {
 }
 
 .all[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--surface);
+  --fill: var(--raised);
+  border-color: var(--accent-light);
 }
 
 .stepper input {
   width: 6rem;
   padding: 0.25rem;
   border: 0.15rem solid transparent;
-  border-radius: 0.75rem;
-  background: var(--surface);
+  border-radius: 0.5rem;
+  background: var(--sunken);
   color: inherit;
   font-family: inherit;
   text-align: center;
