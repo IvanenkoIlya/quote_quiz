@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "Alex": "#ef4444",
+    "Bea": "#38bdf8",
+    "Cammy": "#a3e635"
+  },
+  "slides": {
+    "intro": { "title": "The Year of Bad Takes", "subtitle": "You all said this. On purpose." },
+    "totals": { "subtitle": "It adds up" },
+    "times": { "title": "When it all went wrong" },
+    "words": { "subtitle": "Please stop saying these" },
+    "quoted": { "title": "Hall of Shame" }
+  }
+}

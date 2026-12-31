@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { vFocus } from '../lib/focus'
-import { createRecap, TIMES_TITLE, type BalanceEntry, type DetailedSlide } from '../lib/recap'
+import {
+  compareInvolvement,
+  createRecap,
+  getSlideId,
+  getTimesTitle,
+  type BalanceEntry,
+  type DetailedSlide,
+} from '../lib/recap'
 import { store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import ActivityDetails from './ActivityDetails.vue'
@@ -16,44 +23,40 @@ const props = defineProps<{ slide: DetailedSlide; quizExport: QuizExport }>()
 /** All of the stats about time share this page, whichever one was opened. */
 const times = computed(() =>
   props.slide.kind === 'stat'
-    ? createRecap(props.quizExport).filter((slide) => slide.kind === 'stat')
+    ? createRecap(props.quizExport, store.slideTexts).filter((slide) => slide.kind === 'stat')
     : [],
 )
 /** The two rankings that this compares have it as a second tab. */
 const balance = computed(() =>
   props.slide.kind === 'ranking' && ['added', 'quoted'].includes(props.slide.topic)
-    ? createRecap(props.quizExport).find((slide) => slide.kind === 'balance')
-    : undefined,
+    ? compareInvolvement(props.quizExport.people)
+    : [],
 )
+const hasBalance = computed(() => balance.value.length > 1)
 /** Who was quoted the most is about what they said, so there the talkers come first. */
 const saidFirst = computed(() => props.slide.kind === 'ranking' && props.slide.topic === 'quoted')
 const balanceEntries = computed(() => {
-  const all = balance.value?.all ?? []
-  if (!saidFirst.value) return all
+  if (!saidFirst.value) return balance.value
   // Not just reversed, so that whoever has more quotes still goes first in a tie.
   const share = ({ added, said }: BalanceEntry) => said / (added + said)
-  return [...all].sort((a, b) => share(b) - share(a))
+  return [...balance.value].sort((a, b) => share(b) - share(a))
 })
 const tabs = computed(() =>
-  balance.value ? ['Ranking', balance.value.title] : times.value.map((time) => time.tab),
+  hasBalance.value ? ['Ranking', 'Ratios'] : times.value.map((time) => time.tab),
 )
 const tab = ref(
   Math.max(
     0,
-    times.value.findIndex(({ title }) => title === props.slide.title),
+    times.value.findIndex(({ topic }) => topic === getSlideId(props.slide)),
   ),
-)
-
-/** The others need the room, or have tabs there. */
-const hasTeaser = computed(
-  () => props.slide.kind === 'ranking' && props.slide.topic !== 'pairs' && !balance.value,
 )
 </script>
 
 <template>
   <header>
-    <h1>{{ slide.kind === 'stat' ? TIMES_TITLE : slide.title }}</h1>
-    <p v-if="hasTeaser" class="note">{{ slide.teaser }}</p>
+    <h1 data-one-line>
+      {{ slide.kind === 'stat' ? getTimesTitle(store.slideTexts) : slide.title }}
+    </h1>
     <TabBar v-if="tabs.length > 1" v-model="tab" class="tabs" :names="tabs" />
   </header>
 
@@ -65,9 +68,9 @@ const hasTeaser = computed(
     <Transition name="fade" mode="out-in">
       <!-- Remembers who was chosen in the ranking. -->
       <KeepAlive>
-        <div v-if="balance && tab === 1" class="balance-box">
+        <div v-if="hasBalance && tab === 1" class="balance-box">
           <div class="balance-list" data-scroll-box>
-            <BalanceChart :entries="balanceEntries" :said-first="saidFirst" shown counts />
+            <BalanceChart :entries="balanceEntries" :said-first="saidFirst" />
           </div>
         </div>
         <RankingDetails v-else :slide="slide" :quiz-export="quizExport" />
@@ -81,9 +84,8 @@ const hasTeaser = computed(
 </template>
 
 <style scoped>
-.note {
-  margin-top: 0.5rem;
-  font-size: 1.5rem;
+header {
+  max-width: 100%;
 }
 
 .tabs {

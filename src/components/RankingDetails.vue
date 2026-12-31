@@ -5,6 +5,7 @@ import { pickPersonColors } from '../lib/person-colors'
 import { findOthers } from '../lib/pie'
 import { quotedPeople } from '../lib/quiz'
 import { plural, type RankingEntry, type RankingSlide } from '../lib/recap'
+import { store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import PersonAvatar from './PersonAvatar.vue'
 import PieChart from './PieChart.vue'
@@ -24,6 +25,7 @@ const colors = computed(() =>
   pickPersonColors(
     quotedPeople(props.quizExport),
     props.slide.all.map((entry) => entry.person),
+    store.personColors,
   ),
 )
 

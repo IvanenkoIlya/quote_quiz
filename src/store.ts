@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { createQuestions, quotedPeople, type Mix, type Order, type Question } from './lib/quiz'
-import { createRecap, type DetailedSlide, type RecapSlide } from './lib/recap'
+import type { Customization } from './lib/customization'
+import { createRecap, type DetailedSlide, type RecapSlide, type SlideTexts } from './lib/recap'
 import type { QuizExport } from './types/quiz-export'
 
 /** In the order they're shown. */
@@ -15,9 +16,20 @@ export type Screen =
   | 'recap-details'
   | 'quote-browser'
 
+interface LoadedFile<T> {
+  name: string
+  content: T
+}
+
 export const store = reactive({
   screen: 'upload' as Screen,
+  /** What was chosen on the first page. Only used from there on once it's started. */
+  quotesFile: null as LoadedFile<QuizExport> | null,
+  customizationFile: null as LoadedFile<Customization> | null,
   quizExport: null as QuizExport | null,
+  /** The custom colors, by the person's id. */
+  personColors: new Map<string, string>(),
+  slideTexts: {} as SlideTexts,
   /** People whose quotes are in the quiz, and who can be answer options. */
   includedIds: [] as string[],
   questionCount: 10,
@@ -38,15 +50,22 @@ export const store = reactive({
   details: null as DetailedSlide | null,
 })
 
-export function openExport(quizExport: QuizExport) {
+export function openExport(
+  quizExport: QuizExport,
+  personColors: Map<string, string>,
+  slideTexts: SlideTexts,
+) {
   store.quizExport = quizExport
+  store.personColors = personColors
+  store.slideTexts = slideTexts
   store.includedIds = quotedPeople(quizExport).map((person) => person.id)
   store.questionCount = Math.min(10, quizExport.quotes.length)
   store.allQuestions = false
   store.screen = 'settings'
 }
 
-export function closeExport() {
+/** Both files stay chosen, so that only one of them can be replaced. */
+export function changeFiles() {
   store.quizExport = null
   store.questions = []
   store.screen = 'upload'
@@ -77,7 +96,7 @@ export function endQuiz() {
 
 export function startRecap() {
   if (!store.quizExport) return
-  store.recap = createRecap(store.quizExport)
+  store.recap = createRecap(store.quizExport, store.slideTexts)
   store.recapIndex = 0
   store.screen = 'recap'
 }

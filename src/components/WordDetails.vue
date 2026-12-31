@@ -5,6 +5,7 @@ import { pickPersonColors } from '../lib/person-colors'
 import { quotedPeople } from '../lib/quiz'
 import { plural, type WordsSlide } from '../lib/recap'
 import { findFavorites } from '../lib/words'
+import { store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import PersonAvatar from './PersonAvatar.vue'
 import ProfileCard from './ProfileCard.vue'
@@ -17,7 +18,9 @@ const tab = ref(0)
 
 const selected = ref(props.slide.all[0]!)
 const highest = computed(() => props.slide.all[0]!.count)
-const colors = computed(() => pickPersonColors(quotedPeople(props.quizExport)))
+const colors = computed(() =>
+  pickPersonColors(quotedPeople(props.quizExport), [], store.personColors),
+)
 
 const wordEntry = computed(() => {
   const { word } = selected.value

@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest'
 import type { QuizExport } from '../types/quiz-export'
 import { parseExport } from './load-export'
 import {
+  compareInvolvement,
   createRecap,
+  getSlideId,
   summarize,
   rankPeriod,
-  type BalanceSlide,
   type FactsSlide,
   type RankingSlide,
   type StatSlide,
@@ -62,7 +63,6 @@ describe('createRecap', () => {
       'Favorite weekday',
       'Streaks & silences',
       'Short & long',
-      'Listeners vs. talkers',
       'Dynamic duos',
       'Self-promoters',
       'Added the most quotes',
@@ -163,25 +163,46 @@ describe('createRecap', () => {
     expect(facts([['A', 'B', '2026-02-27T10:00:00']])).toBeUndefined()
   })
 
-  it('compares listeners and talkers, except people with hardly any quotes', () => {
-    const quotes = make([
+  it('compares listeners and talkers, except people who did neither', () => {
+    const { people } = make([
       ...Array(60).fill(['Talker', 'Listener']),
       ...Array(40).fill(['Listener', 'Listener']),
       ['Guest', 'Talker'],
     ])
-    const slide = createRecap(quotes).find((slide) => slide.kind === 'balance') as BalanceSlide
-    expect(slide.entries.map(({ person, listening }) => [person.name, listening])).toEqual([
+    const nobody = { ...people[0]!, name: 'Nobody', quote_count: 0, quotes_added: 0 }
+    expect(
+      compareInvolvement([nobody, ...people]).map((entry) => [entry.person.name, entry.listening]),
+    ).toEqual([
       ['Listener', 71],
       ['Talker', 2],
+      ['Guest', 0],
     ])
-    expect(slide.all.map(({ person }) => person.name)).toEqual(['Listener', 'Talker', 'Guest'])
   })
 
-  it('has one summary card for the times, and none for the lengths or the listeners', () => {
+  it('has one summary card for the times, and none for the lengths', () => {
     const cards = summarize(createRecap(sample))
     expect(cards.map(({ title }) => title)).toEqual(['Busiest times', 'Streaks & silences'])
     expect(cards[0]!.rows.map(({ label }) => label)).toEqual(['Month', 'Weekday'])
     expect(summarize(createRecap(make([])))).toEqual([])
+  })
+
+  it('uses custom texts, and the normal ones for the rest', () => {
+    const texts = {
+      totals: { subtitle: 'Wow' },
+      quoted: { title: 'Hall of Shame' },
+      streaks: { title: 'Hall of Shame' },
+      times: { title: 'When' },
+    }
+    const slides = createRecap(sample, texts)
+    const quoted = slides.at(-1)!
+    expect(getSlideId(quoted)).toBe('quoted')
+    expect(quoted.title).toBe('Hall of Shame')
+    expect(quoted.teaser).toBe('Who said the most memorable things?')
+    expect(slides[1]).toMatchObject({ title: 'By the numbers', teaser: 'Wow' })
+    expect(summarize(slides, texts).map(({ id, title }) => [id, title])).toEqual([
+      ['times', 'When'],
+      ['streaks', 'Hall of Shame'],
+    ])
   })
 
   it('compares years if there are several, including empty ones', () => {

@@ -10,3 +10,6 @@ coverage/
 /data/
 *quotes*.json
 !/public/sample-quotes.json
+# These have real names in them.
+*customization*.json
+!/public/sample-customization.json

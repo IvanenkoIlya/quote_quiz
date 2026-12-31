@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { plural, type RecapSlide } from '../lib/recap'
 import { endRecap, nextSlide } from '../store'
-import BalanceChart from './BalanceChart.vue'
 import BarChart from './BarChart.vue'
 import ClockFace from './ClockFace.vue'
 import ConfettiBurst from './ConfettiBurst.vue'
@@ -22,7 +21,6 @@ const steps = computed(() => {
     case 'facts':
       return props.slide.facts.length
     case 'stat':
-    case 'balance':
       return 1
     default:
       return 0
@@ -66,8 +64,6 @@ function getEnding() {
       return 2200
     case 'stat':
       return (ANSWER + 1) * TIME
-    case 'balance':
-      return (1.6 + (props.slide.entries.length - 1) * 0.4) * TIME
     default:
       return 1200
   }
@@ -125,8 +121,8 @@ function entryShown(position: number) {
   <div class="stage" aria-live="polite">
     <div class="slide" :class="{ waiting: step < steps && step === 0 }">
       <header :class="{ intro: slide.kind === 'intro' }">
-        <h1>{{ slide.title }}</h1>
-        <p v-if="slide.kind !== 'totals'" class="teaser">{{ slide.teaser }}</p>
+        <h1 data-one-line>{{ slide.title }}</h1>
+        <p v-if="slide.teaser" class="teaser">{{ slide.teaser }}</p>
       </header>
 
       <div v-if="slide.kind === 'intro'" class="cast">
@@ -187,12 +183,6 @@ function entryShown(position: number) {
           </template>
         </div>
       </div>
-
-      <BalanceChart
-        v-else-if="slide.kind === 'balance'"
-        :entries="slide.entries"
-        :shown="step > 0"
-      />
 
       <ol v-else-if="slide.kind === 'words'">
         <li
@@ -294,7 +284,7 @@ function entryShown(position: number) {
 }
 
 header {
-  max-width: 64rem;
+  max-width: 100%;
   animation: arrive calc(var(--time) * 1.5) ease-out backwards;
 }
 
@@ -306,7 +296,8 @@ header {
 }
 
 .teaser {
-  margin-top: 0.75rem;
+  max-width: 64rem;
+  margin: 0.75rem auto 0;
   color: var(--muted);
   font-size: 1.75rem;
 }

@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { vFocus } from '../lib/focus'
 import { OPTION_COUNT, quotedPeople, sortPeople } from '../lib/quiz'
-import { closeExport, startRecap, store } from '../store'
+import { changeFiles, startRecap, store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import OptionPicker from './OptionPicker.vue'
 import PersonPill from './PersonPill.vue'
@@ -174,7 +174,7 @@ function chooseAll() {
   </div>
 
   <div class="actions">
-    <button type="button" @click="closeExport">Load a different file</button>
+    <button type="button" @click="changeFiles">Change files</button>
     <button
       v-focus
       type="button"

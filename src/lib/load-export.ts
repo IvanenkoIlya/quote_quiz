@@ -139,7 +139,7 @@ export function parseExport(text: string): QuizExport {
   }
 }
 
-function readText(file: File): Promise<string> {
+export function readText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result as string)

@@ -8,7 +8,7 @@ const tab = defineModel<number>({ required: true })
   <div class="tabs" role="tablist">
     <button
       v-for="(name, i) in names"
-      :key="name"
+      :key="i"
       type="button"
       role="tab"
       :aria-selected="i === tab"

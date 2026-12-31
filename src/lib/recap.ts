@@ -54,12 +54,17 @@ export interface IntroSlide {
 export interface TotalsSlide {
   kind: 'totals'
   title: string
+  /** Only if there's a custom one. */
+  teaser?: string
   quoteCount: number
   personCount: number
 }
 
+export type StatTopic = 'month' | 'year' | 'day' | 'weekday' | 'hour'
+
 export interface StatSlide {
   kind: 'stat'
+  topic: StatTopic
   title: string
   /** A shorter title, for between the other ones. */
   tab: string
@@ -128,19 +133,25 @@ export interface BalanceEntry {
   listening: number
 }
 
-export interface BalanceSlide {
-  kind: 'balance'
-  title: string
-  teaser: string
-  /** From the biggest listener to the biggest talker. */
-  entries: BalanceEntry[]
-  /** Also has the people with too few quotes to compare, or who didn't fit. */
-  all: BalanceEntry[]
-}
-
 /** A slide with more to show than fits on it. */
 export type DetailedSlide = StatSlide | RankingSlide | FactsSlide | WordsSlide
-export type RecapSlide = IntroSlide | TotalsSlide | BalanceSlide | DetailedSlide
+export type RecapSlide = IntroSlide | TotalsSlide | DetailedSlide
+
+/** What a slide is about. Unlike its title, this is never customized. */
+export type SlideId =
+  Exclude<RecapSlide, { topic: string }>['kind'] | Extract<RecapSlide, { topic: string }>['topic']
+
+export function getSlideId(slide: RecapSlide): SlideId {
+  return 'topic' in slide ? slide.topic : slide.kind
+}
+
+export interface SlideText {
+  title?: string
+  subtitle?: string
+}
+
+/** Replaces the normal texts. `times` is for all of the stats about time together. */
+export type SlideTexts = Partial<Record<SlideId | 'times', SlideText>>
 
 /** A stat needs a count of at least this, or it isn't worth showing. */
 const MIN_COUNT = 2
@@ -149,12 +160,13 @@ const MAX_TIED = 3
 const RANKING_SIZE = 3
 /** How many of the busiest days to compare. */
 const DAY_COUNT = 5
-const BALANCE_SIZE = 8
-/** The least someone has to have said and added to be compared, as a part of all quotes. */
-const MIN_INVOLVEMENT = 0.02
 
 /** For all of the stats about time together. */
-export const TIMES_TITLE = 'Busiest times'
+const TIMES_TITLE = 'Busiest times'
+
+export function getTimesTitle(texts: SlideTexts): string {
+  return texts.times?.title ?? TIMES_TITLE
+}
 
 const MONTHS = Array.from({ length: 12 }, (_, month) =>
   new Date(2000, month).toLocaleString('en', { month: 'long' }),
@@ -180,7 +192,7 @@ interface Time {
 }
 
 function createStat(
-  text: Pick<StatSlide, 'title' | 'tab' | 'teaser'>,
+  text: Pick<StatSlide, 'topic' | 'title' | 'tab' | 'teaser'>,
   times: Time[],
   quotes: Quote[],
   people: Person[],
@@ -224,6 +236,7 @@ function busiestTime(quotes: Quote[], people: Person[]): StatSlide {
 
   return createStat(
     {
+      topic: byYear ? 'year' : 'month',
       title: byYear ? 'Busiest year' : 'Busiest month',
       tab: byYear ? 'Year' : 'Month',
       teaser: 'When were we at our most quotable?',
@@ -270,7 +283,12 @@ function busiestDay(quotes: Quote[], people: Person[]): StatSlide {
       }
     })
   return createStat(
-    { title: 'Most quotable day', tab: 'Day', teaser: 'Which day got completely out of hand?' },
+    {
+      topic: 'day',
+      title: 'Most quotable day',
+      tab: 'Day',
+      teaser: 'Which day got completely out of hand?',
+    },
     days,
     quotes,
     people,
@@ -280,6 +298,7 @@ function busiestDay(quotes: Quote[], people: Person[]): StatSlide {
 function favoriteWeekday(quotes: Quote[], people: Person[]): StatSlide {
   return createStat(
     {
+      topic: 'weekday',
       title: 'Favorite weekday',
       tab: 'Weekday',
       teaser: 'Which day of the week brings out the best in us?',
@@ -302,7 +321,12 @@ function favoriteWeekday(quotes: Quote[], people: Person[]): StatSlide {
 
 function busiestHour(quotes: Quote[], people: Person[]): StatSlide {
   const slide = createStat(
-    { title: 'Quote o’clock', tab: 'Time', teaser: 'At what hour should you watch your words?' },
+    {
+      topic: 'hour',
+      title: 'Quote o’clock',
+      tab: 'Time',
+      teaser: 'At what hour should you watch your words?',
+    },
     Array.from({ length: 24 }, (_, hour) => {
       const period = `hour-${hour}`
       const label = describePeriod(period)
@@ -395,29 +419,18 @@ function wordsOfTheYear(quizExport: QuizExport): WordsSlide {
 }
 
 /** Compares how much people added with how much they said, from listeners to talkers. */
-function listenersAndTalkers({ people, quotes }: QuizExport): BalanceSlide {
+export function compareInvolvement(people: readonly Person[]): BalanceEntry[] {
   const total = (person: Person) => person.quotes_added + person.quote_count
   const share = (person: Person) => person.quotes_added / total(person)
-  // With only a few quotes, someone is easily 100% of either.
-  const minimum = Math.max(MIN_COUNT, quotes.length * MIN_INVOLVEMENT)
-  const byTotal = people.filter(total).sort((a, b) => total(b) - total(a))
-  const compared = byTotal.filter((person) => total(person) >= minimum).slice(0, BALANCE_SIZE)
-  const compare = (group: Person[]) =>
-    [...group]
-      .sort((a, b) => share(b) - share(a))
-      .map((person) => ({
-        person,
-        added: person.quotes_added,
-        said: person.quote_count,
-        listening: Math.round(share(person) * 100),
-      }))
-  return {
-    kind: 'balance',
-    title: 'Listeners vs. talkers',
-    teaser: 'Who writes it all down, and who gives them something to write?',
-    entries: compare(compared),
-    all: compare(byTotal),
-  }
+  return people
+    .filter(total)
+    .sort((a, b) => share(b) - share(a) || total(b) - total(a))
+    .map((person) => ({
+      person,
+      added: person.quotes_added,
+      said: person.quote_count,
+      listening: Math.round(share(person) * 100),
+    }))
 }
 
 /** How often each person quoted each other person, or themselves. Skips unknown quoters. */
@@ -494,7 +507,7 @@ function countSelfQuotes(quoting: Quoting, person: Person) {
  * The slides of the recap, building up to the most quoted person. Covers everyone in the file,
  * including people left out of the quiz. Leaves out stats without a clear winner.
  */
-export function createRecap(quizExport: QuizExport): RecapSlide[] {
+export function createRecap(quizExport: QuizExport, texts: SlideTexts = {}): RecapSlide[] {
   const { people, quotes } = quizExport
   const quoting = countQuoting(quizExport)
   const speakers = quotedPeople(quizExport)
@@ -513,14 +526,12 @@ export function createRecap(quizExport: QuizExport): RecapSlide[] {
       personCount: speakers.length,
     },
     busiestTime(dated, people),
-    busiestDay(dated, people),
     favoriteWeekday(dated, people),
+    busiestDay(dated, people),
     busiestHour(dated, people),
     streaks(dated, people),
     wordsOfTheYear(quizExport),
     shortestAndLongest(quizExport),
-    // Only shows percentages, to not give away the last two.
-    listenersAndTalkers(quizExport),
     {
       kind: 'ranking',
       topic: 'pairs',
@@ -552,16 +563,21 @@ export function createRecap(quizExport: QuizExport): RecapSlide[] {
       ...rankPeople(people, (person) => person.quote_count),
     },
   ]
-  return slides.filter((slide) => {
-    if (slide.kind === 'stat') return slide.winners.length > 0
-    if (slide.kind === 'facts') return slide.facts.length > 0
-    if (slide.kind === 'balance') return slide.entries.length >= 2
-    return !('entries' in slide) || slide.entries.length > 0
-  })
+  return slides
+    .filter((slide) => {
+      if (slide.kind === 'stat') return slide.winners.length > 0
+      if (slide.kind === 'facts') return slide.facts.length > 0
+      return !('entries' in slide) || slide.entries.length > 0
+    })
+    .map((slide) => {
+      const { title = slide.title, subtitle = slide.teaser } = texts[getSlideId(slide)] ?? {}
+      return { ...slide, title, teaser: subtitle } as RecapSlide
+    })
 }
 
 /** A part of the summary that isn't a ranking of people. */
 export interface SummaryCard {
+  id: SlideId | 'times'
   title: string
   rows: { label: string; value: string }[]
   /** What it opens. */
@@ -569,15 +585,15 @@ export interface SummaryCard {
 }
 
 /**
- * The times share a card. The shortest and longest quote don't have one, and neither do the listeners
- * and talkers, who are with the rankings of who added and said the most.
+ * The times share a card. The shortest and longest quote don't have one.
  */
-export function summarize(slides: readonly RecapSlide[]): SummaryCard[] {
+export function summarize(slides: readonly RecapSlide[], texts: SlideTexts = {}): SummaryCard[] {
   const cards: SummaryCard[] = []
   const times = slides.filter((slide) => slide.kind === 'stat')
   if (times.length) {
     cards.push({
-      title: TIMES_TITLE,
+      id: 'times',
+      title: getTimesTitle(texts),
       rows: times.map(({ tab, winners }) => ({
         label: tab,
         value: winners.map(({ headline }) => headline).join(' & '),
@@ -588,10 +604,10 @@ export function summarize(slides: readonly RecapSlide[]): SummaryCard[] {
   for (const slide of slides) {
     if (slide.kind === 'facts' && slide.topic === 'streaks') {
       const rows = slide.facts.flatMap(({ label, short }) => (short ? { label, value: short } : []))
-      cards.push({ title: slide.title, rows, slide })
+      cards.push({ id: slide.topic, title: slide.title, rows, slide })
     } else if (slide.kind === 'words') {
       const rows = slide.entries.map(({ word, count }) => ({ label: word, value: `${count}×` }))
-      cards.push({ title: slide.title, rows, slide })
+      cards.push({ id: slide.kind, title: slide.title, rows, slide })
     }
   }
   return cards

@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { createCalendar, describePeriod } from '../lib/calendar'
 import { pickPersonColors } from '../lib/person-colors'
 import { plural, rankPeriod, type StatSlide } from '../lib/recap'
+import { store } from '../store'
 import BarChart from './BarChart.vue'
 import ClockChart from './ClockChart.vue'
 import HeatMap from './HeatMap.vue'
@@ -39,7 +40,11 @@ const weekday = computed(() =>
 const days = computed(() => createCalendar(props.slide.quotes, year.value))
 const ranking = computed(() => rankPeriod(props.slide, period.value))
 const colors = computed(() =>
-  pickPersonColors(props.slide.people.filter((person) => person.quote_count > 0)),
+  pickPersonColors(
+    props.slide.people.filter((person) => person.quote_count > 0),
+    [],
+    store.personColors,
+  ),
 )
 /** Who was quoted in the selected month, in the same order as in the list. */
 const parts = computed(() =>

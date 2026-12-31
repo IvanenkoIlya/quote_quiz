@@ -2,20 +2,21 @@
 import { computed } from 'vue'
 import { vFocus } from '../lib/focus'
 import { quotedPeople } from '../lib/quiz'
-import { createRecap, summarize, TIMES_TITLE } from '../lib/recap'
-import { closeExport, openDetails, store } from '../store'
+import { createRecap, getSlideId, summarize } from '../lib/recap'
+import { changeFiles, openDetails, store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import RankingAvatar from './RankingAvatar.vue'
 
 const props = defineProps<{ quizExport: QuizExport }>()
 
-const recap = computed(() => createRecap(props.quizExport))
-const cards = computed(() => summarize(recap.value))
+const recap = computed(() => createRecap(props.quizExport, store.slideTexts))
+const cards = computed(() => summarize(recap.value, store.slideTexts))
 /** The most important one first, unlike in the recap. */
 const rankings = computed(() => recap.value.filter((slide) => slide.kind === 'ranking').reverse())
 
 /** Going back from a section's full list returns to that section. */
-const openedTitle = store.details?.kind === 'stat' ? TIMES_TITLE : store.details?.title
+const openedId =
+  store.details && (store.details.kind === 'stat' ? 'times' : getSlideId(store.details))
 store.details = null
 </script>
 
@@ -27,8 +28,8 @@ store.details = null
     {{ quizExport.quotes.length }} quotes from {{ quotedPeople(quizExport).length }} people
   </p>
   <div class="cards">
-    <section v-for="ranking in rankings" :key="ranking.title">
-      <h2>{{ ranking.title }}</h2>
+    <section v-for="ranking in rankings" :key="ranking.topic">
+      <h2 data-one-line>{{ ranking.title }}</h2>
       <ol>
         <li v-for="({ person, quoted, headline, count }, i) in ranking.entries" :key="i">
           <RankingAvatar :person="person" :quoted="quoted" />
@@ -37,15 +38,15 @@ store.details = null
         </li>
       </ol>
       <button
-        v-focus="ranking.title === openedTitle"
+        v-focus="ranking.topic === openedId"
         type="button"
         class="open"
         :aria-label="`${ranking.title}: show everything`"
         @click="openDetails(ranking)"
       />
     </section>
-    <section v-for="card in cards" :key="card.title">
-      <h2>{{ card.title }}</h2>
+    <section v-for="card in cards" :key="card.id">
+      <h2 data-one-line>{{ card.title }}</h2>
       <ol>
         <li v-for="{ label, value } in card.rows" :key="label">
           <span class="name">{{ label }}</span>
@@ -53,7 +54,7 @@ store.details = null
         </li>
       </ol>
       <button
-        v-focus="card.title === openedTitle"
+        v-focus="card.id === openedId"
         type="button"
         class="open"
         :aria-label="`${card.title}: show everything`"
@@ -62,9 +63,9 @@ store.details = null
     </section>
   </div>
   <div class="actions">
-    <button type="button" @click="closeExport">Load a different file</button>
+    <button type="button" @click="changeFiles">Change files</button>
     <button type="button" @click="store.screen = 'quote-browser'">Browse every quote</button>
-    <button v-focus="!openedTitle" type="button" class="primary" @click="store.screen = 'settings'">
+    <button v-focus="!openedId" type="button" class="primary" @click="store.screen = 'settings'">
       Play again
     </button>
   </div>

@@ -3,15 +3,9 @@ import { computed } from 'vue'
 import type { BalanceEntry } from '../lib/recap'
 import PersonAvatar from './PersonAvatar.vue'
 
-/**
- * The rows appear one by one once `shown` becomes true, timed by `--time`. With `counts`, the bars
- * also fill up one after another.
- */
+/** How much of what people did was adding quotes, and how much was being quoted. */
 const props = defineProps<{
   entries: BalanceEntry[]
-  shown: boolean
-  /** Also shows the number of quotes. */
-  counts?: boolean
   /** Puts what they said on the left, which is also the side that the bars are for. */
   saidFirst?: boolean
 }>()
@@ -29,7 +23,7 @@ const rows = computed(() =>
 </script>
 
 <template>
-  <div class="balance" :class="{ shown, counts }">
+  <div class="balance">
     <p class="balance-row balance-title">
       <span>{{ saidFirst ? 'Said' : 'Added' }}</span>
       <span>{{ saidFirst ? 'Added' : 'Said' }}</span>
@@ -37,17 +31,16 @@ const rows = computed(() =>
     <div
       v-for="({ person, left, right }, i) in rows"
       :key="person.id"
-      class="balance-row hideable"
-      :class="{ shown }"
-      :style="{ '--wait': 0.6 + i * 0.4, '--order': i }"
+      class="balance-row"
+      :style="{ '--order': i }"
     >
       <PersonAvatar :person="person" />
       <span class="balance-name">{{ person.name }}</span>
-      <span v-if="counts" class="count">{{ left.count }}</span>
+      <span class="count">{{ left.count }}</span>
       <span class="percentage">{{ left.share }}%</span>
       <span class="balance-bar"><span :style="{ width: `${left.share}%` }" /></span>
       <span class="percentage">{{ right.share }}%</span>
-      <span v-if="counts" class="count">{{ right.count }}</span>
+      <span class="count">{{ right.count }}</span>
     </div>
   </div>
 </template>
@@ -56,11 +49,6 @@ const rows = computed(() =>
 .balance {
   display: grid;
   gap: 0.75rem;
-  width: min(100%, 60rem);
-}
-
-/* Fills the box it's in, instead of being centered on a slide. */
-.balance.counts {
   width: 100%;
 }
 
@@ -76,11 +64,6 @@ const rows = computed(() =>
   justify-content: space-between;
   padding-left: 14.7rem;
   color: var(--muted);
-  visibility: hidden;
-}
-
-.balance.shown .balance-title {
-  visibility: visible;
 }
 
 .balance-name {
@@ -93,9 +76,10 @@ const rows = computed(() =>
 
 .percentage {
   width: 4ch;
+  color: var(--muted);
+  font-size: 1.1rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
 }
 
 .balance-bar {
@@ -112,12 +96,6 @@ const rows = computed(() =>
   background: var(--accent-light);
 }
 
-.counts .percentage {
-  color: var(--muted);
-  font-size: 1.1rem;
-  font-weight: 400;
-}
-
 .count {
   width: 3.5ch;
   font-variant-numeric: tabular-nums;
@@ -125,7 +103,7 @@ const rows = computed(() =>
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .counts .balance-bar span {
+  .balance-bar span {
     animation: fill-bar 0.5s ease-out calc(var(--order) * 0.06s) backwards;
   }
 }
