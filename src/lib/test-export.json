@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "server_id": "100000000000000001",
+  "server_name": "Sample Server",
+  "timeframe": "2026",
+  "exported_at": "2026-12-25T18:00:00",
+  "quote_count": 22,
+  "people": [
+    {
+      "id": "1",
+      "name": "Alex",
+      "aliases": ["Al"],
+      "avatar_url": "https://cdn.discordapp.com/embed/avatars/0.png",
+      "quote_count": 8,
+      "quotes_added": 6
+    },
+    {
+      "id": "2",
+      "name": "Bea",
+      "aliases": [],
+      "avatar_url": null,
+      "quote_count": 5,
+      "quotes_added": 4
+    },
+    {
+      "id": "3",
+      "name": "Cam",
+      "aliases": ["Cammy", "C"],
+      "avatar_url": "https://cdn.discordapp.com/embed/avatars/1.png",
+      "quote_count": 3,
+      "quotes_added": 3
+    },
+    {
+      "id": "4",
+      "name": "Eli",
+      "aliases": ["Elijah"],
+      "avatar_url": "https://cdn.discordapp.com/embed/avatars/3.png",
+      "quote_count": 3,
+      "quotes_added": 2
+    },
+    {
+      "id": "5",
+      "name": "Fern",
+      "aliases": [],
+      "avatar_url": "https://cdn.discordapp.com/embed/avatars/4.png",
+      "quote_count": 2,
+      "quotes_added": 2
+    },
+    {
+      "id": "6",
+      "name": "Gus",
+      "aliases": ["Gustavo"],
+      "avatar_url": null,
+      "quote_count": 1,
+      "quotes_added": 0
+    },
+    {
+      "id": "7",
+      "name": "Dana",
+      "aliases": [],
+      "avatar_url": "https://cdn.discordapp.com/embed/avatars/2.png",
+      "quote_count": 0,
+      "quotes_added": 4
+    }
+  ],
+  "quotes": [
+    {
+      "id": "1",
+      "person_id": "1",
+      "quote": "I trust anyone who owns a label maker",
+      "timestamp": "2026-01-09T00:00:00",
+      "quoted_by_id": "1"
+    },
+    {
+      "id": "2",
+      "person_id": "1",
+      "quote": "I have never once been early on purpose",
+      "timestamp": "2026-01-09T00:00:00",
+      "quoted_by_id": "2"
+    },
+    {
+      "id": "3",
+      "person_id": "1",
+      "quote": "That's not a bug, that's a feature",
+      "timestamp": "2026-03-14T21:05:12.418233",
+      "quoted_by_id": "7"
+    },
+    {
+      "id": "4",
+      "person_id": "1",
+      "quote": "The map is wrong, I am where I am",
+      "timestamp": "2026-04-02T19:44:08.220145",
+      "quoted_by_id": "1"
+    },
+    {
+      "id": "5",
+      "person_id": "1",
+      "quote": "I would win a staring contest against a painting",
+      "timestamp": "2026-06-18T23:12:51.904410",
+      "quoted_by_id": "4"
+    },
+    {
+      "id": "6",
+      "person_id": "1",
+      "quote": "Five more minutes",
+      "timestamp": "2026-07-26T02:47:55.001920",
+      "quoted_by_id": "2"
+    },
+    {
+      "id": "7",
+      "person_id": "1",
+      "quote": "Soup is just a hot smoothie and I will not be taking questions",
+      "timestamp": "2026-09-27T20:31:16.770081",
+      "quoted_by_id": "7"
+    },
+    {
+      "id": "8",
+      "person_id": "1",
+      "quote": "I read the instructions afterwards, as a review",
+      "timestamp": "2026-12-05T22:02:39.118270",
+      "quoted_by_id": "7"
+    },
+    {
+      "id": "9",
+      "person_id": "2",
+      "quote": "My houseplant and I are not on speaking terms",
+      "timestamp": "2026-01-09T00:00:00",
+      "quoted_by_id": "3"
+    },
+    {
+      "id": "10",
+      "person_id": "2",
+      "quote": "Who put pineapple in the fridge?",
+      "timestamp": "2026-05-20T18:30:00.552901",
+      "quoted_by_id": "1"
+    },
+    {
+      "id": "11",
+      "person_id": "2",
+      "quote": "I only came here for the snacks and now I own a kayak",
+      "timestamp": "2026-07-11T17:20:45.630122",
+      "quoted_by_id": "3"
+    },
+    {
+      "id": "12",
+      "person_id": "2",
+      "quote": "I can't be the only one",
+      "timestamp": "2026-11-11T22:30:41.129004",
+      "quoted_by_id": null
+    },
+    {
+      "id": "13",
+      "person_id": "2",
+      "quote": "Quote me on that",
+      "timestamp": "2026-12-01T09:15:27.400318",
+      "quoted_by_id": "2"
+    },
+    {
+      "id": "14",
+      "person_id": "3",
+      "quote": "Okay, so hear me out. We take the couch, we put wheels on it, and then nobody ever has to get up to answer the door again. The couch goes to the door. And before anyone says anything about the stairs, I have already thought about the stairs, and the answer is that we simply don't live somewhere with stairs. Everyone keeps telling me this is a bad idea, but not one of you has been able to explain why without using the words \"safety\" or \"landlord\".",
+      "timestamp": "2026-02-22T20:08:33.915620",
+      "quoted_by_id": "7"
+    },
+    {
+      "id": "15",
+      "person_id": "3",
+      "quote": "Is a week five days or seven? Asking for a deadline",
+      "timestamp": "2026-07-02T01:26:19.087744",
+      "quoted_by_id": "1"
+    },
+    {
+      "id": "16",
+      "person_id": "3",
+      "quote": "Let's just start a second kitchen",
+      "timestamp": "2026-10-03T15:12:09.770312",
+      "quoted_by_id": "5"
+    },
+    {
+      "id": "17",
+      "person_id": "4",
+      "quote": "I'm not lost, I'm sightseeing aggressively",
+      "timestamp": "2026-03-03T13:37:00.133700",
+      "quoted_by_id": "4"
+    },
+    {
+      "id": "18",
+      "person_id": "4",
+      "quote": "No thoughts, just goose 🪿",
+      "timestamp": "2026-08-19T21:55:02.346009",
+      "quoted_by_id": "5"
+    },
+    {
+      "id": "19",
+      "person_id": "4",
+      "quote": "Technically every room is an escape room",
+      "timestamp": "2026-10-31T23:58:47.662190",
+      "quoted_by_id": "1"
+    },
+    {
+      "id": "20",
+      "person_id": "5",
+      "quote": "I bring a certain chaos to the spreadsheet",
+      "timestamp": "2026-01-09T00:00:00",
+      "quoted_by_id": "3"
+    },
+    {
+      "id": "21",
+      "person_id": "5",
+      "quote": "Step one: panic\nStep two: tea\nStep three: there is no step three",
+      "timestamp": "2026-09-09T12:00:36.281950",
+      "quoted_by_id": "2"
+    },
+    {
+      "id": "22",
+      "person_id": "6",
+      "quote": "Moo",
+      "timestamp": "2026-11-28T19:41:23.509876",
+      "quoted_by_id": "1"
+    }
+  ]
+}

@@ -1,23 +1,17 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { vFocus } from '../lib/focus'
-import { OPTION_COUNT, quotedPeople } from '../lib/quiz'
-import { closeExport, store } from '../store'
+import { OPTION_COUNT, quotedPeople, sortPeople } from '../lib/quiz'
+import { closeExport, startRecap, store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import OptionPicker from './OptionPicker.vue'
-import PersonAvatar from './PersonAvatar.vue'
+import PersonPill from './PersonPill.vue'
 
 const props = defineProps<{ quizExport: QuizExport }>()
 
 const STEP = 5
 
-/** People with a picture first, then alphabetical. Not by quote count, which would be a spoiler. */
-const people = computed(() =>
-  quotedPeople(props.quizExport).sort(
-    (a, b) =>
-      Number(b.avatar_url !== null) - Number(a.avatar_url !== null) || a.name.localeCompare(b.name),
-  ),
-)
+const people = computed(() => sortPeople(quotedPeople(props.quizExport)))
 const availableQuotes = computed(
   () => props.quizExport.quotes.filter((q) => store.includedIds.includes(q.person_id)).length,
 )
@@ -68,6 +62,10 @@ function chooseAll() {
 </script>
 
 <template>
+  <div class="top-bar">
+    <button type="button" @click="startRecap">Skip to the recap</button>
+  </div>
+
   <h1>Quiz settings</h1>
   <p class="note">
     {{ quizExport.server_name }} · {{ quizExport.timeframe }} ·
@@ -79,17 +77,14 @@ function chooseAll() {
       <h2>Who's in the quiz?</h2>
       <div class="people">
         <div class="list" data-scroll-box>
-          <button
+          <PersonPill
             v-for="person in people"
             :key="person.id"
-            type="button"
             class="person"
-            :aria-pressed="store.includedIds.includes(person.id)"
+            :person="person"
+            :pressed="store.includedIds.includes(person.id)"
             @click="toggle(person.id)"
-          >
-            <PersonAvatar :person="person" />
-            <span class="name">{{ person.name }}</span>
-          </button>
+          />
         </div>
       </div>
     </section>
@@ -193,6 +188,14 @@ function chooseAll() {
 </template>
 
 <style scoped>
+/* Beside the title instead of above it, so it takes no space from the settings. */
+.top-bar {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  width: auto;
+}
+
 section {
   display: grid;
   justify-items: center;
@@ -227,49 +230,6 @@ section {
   padding: 0.5rem 0.75rem 0.5rem 0.25rem;
   overflow-y: auto;
   scrollbar-color: var(--muted) transparent;
-}
-
-.person {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.4rem 1.5rem 0.4rem 0.5rem;
-  border-radius: 3rem;
-  text-align: left;
-}
-
-.person,
-.person > * {
-  transition: 0.2s ease;
-  transition-property: border-color, background-color, opacity;
-}
-
-/* On top of the border, because the list would cut off an outline around it. */
-.person:focus-visible {
-  outline-offset: -0.25rem;
-}
-
-.person[aria-pressed='true'] {
-  --fill: var(--raised);
-  --fill-hover: var(--control);
-  border-color: var(--accent-light);
-}
-
-/* Darkens the contents instead of the whole pill, so the keyboard outline stays bright. */
-.person[aria-pressed='false'] {
-  --fill-hover: var(--sunken);
-  /* Slightly darker than the box. */
-  --fill: color-mix(in srgb, var(--surface), var(--sunken) 40%);
-}
-
-.person[aria-pressed='false'] > * {
-  opacity: 0.25;
-}
-
-.name {
-  flex: 1;
-  overflow-wrap: anywhere;
 }
 
 .warning {

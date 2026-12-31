@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { createQuestions, quotedPeople, type Mix, type Order, type Question } from './lib/quiz'
+import { createRecap, type DetailedSlide, type RecapSlide } from './lib/recap'
 import type { QuizExport } from './types/quiz-export'
 
 /** In the order they're shown. */
@@ -9,7 +10,9 @@ export type Screen =
   | 'welcome'
   | 'question'
   | 'quiz-summary'
+  | 'recap'
   | 'quote-summary'
+  | 'recap-details'
   | 'quote-browser'
 
 export const store = reactive({
@@ -29,6 +32,10 @@ export const store = reactive({
   /** Lower than the number of questions if the quiz was skipped. */
   answeredCount: 0,
   correctCount: 0,
+  recap: [] as RecapSlide[],
+  recapIndex: 0,
+  /** The part of the recap that's shown in full. */
+  details: null as DetailedSlide | null,
 })
 
 export function openExport(quizExport: QuizExport) {
@@ -66,4 +73,25 @@ export function nextQuestion() {
 
 export function endQuiz() {
   store.screen = 'quiz-summary'
+}
+
+export function startRecap() {
+  if (!store.quizExport) return
+  store.recap = createRecap(store.quizExport)
+  store.recapIndex = 0
+  store.screen = 'recap'
+}
+
+export function nextSlide() {
+  if (store.recapIndex + 1 < store.recap.length) store.recapIndex++
+  else endRecap()
+}
+
+export function endRecap() {
+  store.screen = 'quote-summary'
+}
+
+export function openDetails(slide: DetailedSlide) {
+  store.details = slide
+  store.screen = 'recap-details'
 }

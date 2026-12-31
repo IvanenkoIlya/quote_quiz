@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { vFocus } from '../lib/focus'
-import { store } from '../store'
+import { startRecap, store } from '../store'
 
 const skippedCount = computed(() => store.questions.length - store.answeredCount)
 </script>
@@ -12,9 +12,7 @@ const skippedCount = computed(() => store.questions.length - store.answeredCount
   <p class="note">
     quotes guessed correctly<template v-if="skippedCount">, {{ skippedCount }} skipped</template>
   </p>
-  <button v-focus type="button" class="primary" @click="store.screen = 'quote-summary'">
-    See the quotes recap
-  </button>
+  <button v-focus type="button" class="primary" @click="startRecap">See the quotes recap</button>
 </template>
 
 <style scoped>

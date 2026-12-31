@@ -10,9 +10,7 @@ import {
   type QuizOptions,
 } from './quiz'
 
-const sample = parseExport(
-  readFileSync(new URL('../../public/sample-quotes.json', import.meta.url), 'utf8'),
-)
+const sample = parseExport(readFileSync(new URL('./test-export.json', import.meta.url), 'utf8'))
 const everyone = quotedPeople(sample).map((p) => p.id)
 
 function create(options: Partial<QuizOptions>) {

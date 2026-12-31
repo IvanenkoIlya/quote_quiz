@@ -4,6 +4,8 @@ import QuestionScreen from './components/QuestionScreen.vue'
 import QuizSummaryScreen from './components/QuizSummaryScreen.vue'
 import QuoteBrowserScreen from './components/QuoteBrowserScreen.vue'
 import QuoteSummaryScreen from './components/QuoteSummaryScreen.vue'
+import RecapDetailsScreen from './components/RecapDetailsScreen.vue'
+import RecapScreen from './components/RecapScreen.vue'
 import SettingsScreen from './components/SettingsScreen.vue'
 import UploadScreen from './components/UploadScreen.vue'
 import WelcomeScreen from './components/WelcomeScreen.vue'
@@ -29,10 +31,12 @@ onUnmounted(() => {
   window.removeEventListener('resize', fitPage)
 })
 
-/** Each question counts as a new page. That also means no answer carries over. */
-const pageKey = computed(() =>
-  store.screen === 'question' ? `question-${store.questionIndex}` : store.screen,
-)
+/** Each question and recap slide counts as a new page. That also means no answer carries over. */
+const pageKey = computed(() => {
+  if (store.screen === 'question') return `question-${store.questionIndex}`
+  if (store.screen === 'recap') return `recap-${store.recapIndex}`
+  return store.screen
+})
 
 /** Stops a page from being used while it fades out, e.g. by a double press of Enter. */
 function disable(page: Element) {
@@ -57,8 +61,18 @@ function disable(page: Element) {
           :people="store.quizExport.people"
         />
         <QuizSummaryScreen v-else-if="store.screen === 'quiz-summary'" />
+        <RecapScreen
+          v-else-if="store.screen === 'recap'"
+          :slide="store.recap[store.recapIndex]!"
+          :is-last="store.recapIndex + 1 === store.recap.length"
+        />
         <QuoteBrowserScreen
           v-else-if="store.screen === 'quote-browser'"
+          :quiz-export="store.quizExport"
+        />
+        <RecapDetailsScreen
+          v-else-if="store.screen === 'recap-details' && store.details"
+          :slide="store.details"
           :quiz-export="store.quizExport"
         />
         <QuoteSummaryScreen v-else :quiz-export="store.quizExport" />

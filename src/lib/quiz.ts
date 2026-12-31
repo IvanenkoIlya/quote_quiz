@@ -125,3 +125,11 @@ export function createQuestions(quizExport: QuizExport, options: QuizOptions): Q
     return { quote, options: shuffle([speaker, ...pickWrongAnswers(speaker)]) }
   })
 }
+
+/** People with a picture first, then alphabetical. Not by quote count, which would be a spoiler. */
+export function sortPeople(people: readonly Person[]): Person[] {
+  return [...people].sort(
+    (a, b) =>
+      Number(b.avatar_url !== null) - Number(a.avatar_url !== null) || a.name.localeCompare(b.name),
+  )
+}

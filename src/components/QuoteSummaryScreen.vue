@@ -2,27 +2,21 @@
 import { computed } from 'vue'
 import { vFocus } from '../lib/focus'
 import { quotedPeople } from '../lib/quiz'
-import { closeExport, store } from '../store'
-import type { Person, QuizExport } from '../types/quiz-export'
-import PersonAvatar from './PersonAvatar.vue'
+import { createRecap, summarize, TIMES_TITLE } from '../lib/recap'
+import { closeExport, openDetails, store } from '../store'
+import type { QuizExport } from '../types/quiz-export'
+import RankingAvatar from './RankingAvatar.vue'
 
 const props = defineProps<{ quizExport: QuizExport }>()
 
-const TOP_COUNT = 3
+const recap = computed(() => createRecap(props.quizExport))
+const cards = computed(() => summarize(recap.value))
+/** The most important one first, unlike in the recap. */
+const rankings = computed(() => recap.value.filter((slide) => slide.kind === 'ranking').reverse())
 
-function top(field: 'quote_count' | 'quotes_added') {
-  return props.quizExport.people
-    .filter((person: Person) => person[field] > 0)
-    .sort((a, b) => b[field] - a[field])
-    .slice(0, TOP_COUNT)
-    .map((person) => ({ person, count: person[field] }))
-}
-
-/** Covers everyone in the file, including people left out of the quiz. */
-const rankings = computed(() => [
-  { title: 'Most quoted', entries: top('quote_count') },
-  { title: 'Added the most quotes', entries: top('quotes_added') },
-])
+/** Going back from a section's full list returns to that section. */
+const openedTitle = store.details?.kind === 'stat' ? TIMES_TITLE : store.details?.title
+store.details = null
 </script>
 
 <template>
@@ -32,22 +26,45 @@ const rankings = computed(() => [
   <p class="totals">
     {{ quizExport.quotes.length }} quotes from {{ quotedPeople(quizExport).length }} people
   </p>
-  <div class="rankings">
+  <div class="cards">
     <section v-for="ranking in rankings" :key="ranking.title">
       <h2>{{ ranking.title }}</h2>
       <ol>
-        <li v-for="{ person, count } in ranking.entries" :key="person.id">
-          <PersonAvatar :person="person" />
-          <span class="name">{{ person.name }}</span>
-          <strong>{{ count }}</strong>
+        <li v-for="({ person, quoted, headline, count }, i) in ranking.entries" :key="i">
+          <RankingAvatar :person="person" :quoted="quoted" />
+          <span class="name">{{ headline }}</span>
+          <strong>{{ count }}{{ ranking.unit ? '×' : '' }}</strong>
         </li>
       </ol>
+      <button
+        v-focus="ranking.title === openedTitle"
+        type="button"
+        class="open"
+        :aria-label="`${ranking.title}: show everything`"
+        @click="openDetails(ranking)"
+      />
+    </section>
+    <section v-for="card in cards" :key="card.title">
+      <h2>{{ card.title }}</h2>
+      <ol>
+        <li v-for="{ label, value } in card.rows" :key="label">
+          <span class="name">{{ label }}</span>
+          <strong class="value">{{ value }}</strong>
+        </li>
+      </ol>
+      <button
+        v-focus="card.title === openedTitle"
+        type="button"
+        class="open"
+        :aria-label="`${card.title}: show everything`"
+        @click="openDetails(card.slide)"
+      />
     </section>
   </div>
   <div class="actions">
     <button type="button" @click="closeExport">Load a different file</button>
     <button type="button" @click="store.screen = 'quote-browser'">Browse every quote</button>
-    <button v-focus type="button" class="primary" @click="store.screen = 'settings'">
+    <button v-focus="!openedTitle" type="button" class="primary" @click="store.screen = 'settings'">
       Play again
     </button>
   </div>
@@ -62,19 +79,38 @@ const rankings = computed(() => [
   font-size: 1.75rem;
 }
 
-.rankings {
+.cards {
+  /* Four next to each other. */
+  max-width: 76.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2rem;
+  gap: 1rem;
 }
 
+/* Four of these fit next to each other. */
 section {
-  width: 26rem;
+  position: relative;
+  width: 18.25rem;
   max-width: 100%;
-  padding: 1.5rem;
+  padding: 1.5rem 1.25rem;
   border-radius: 0.75rem;
   background: var(--surface);
+}
+
+/* Lies over the whole section, which can't be a button itself because it contains a list. */
+.open {
+  --fill: transparent;
+  --fill-hover: rgb(255 255 255 / 6%);
+
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: inherit;
+}
+
+h2 {
+  font-size: 1.35rem;
 }
 
 ol {
@@ -88,13 +124,18 @@ ol {
 li {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-size: 1.5rem;
+  gap: 0.75rem;
+  font-size: 1.25rem;
 }
 
 .name {
   flex: 1;
   text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  text-align: right;
   overflow-wrap: anywhere;
 }
 </style>
