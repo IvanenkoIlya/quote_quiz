@@ -24,6 +24,8 @@ const props = defineProps<{
   highlight?: string[]
   /** For other quotes of the same entry. */
   quotesKey?: string
+  /** Leaves out the list of quotes. */
+  hideQuotes?: boolean
 }>()
 
 const entryKey = computed(() => {
@@ -109,6 +111,7 @@ const shownSummary = computed(() => {
     </Transition>
 
     <QuoteList
+      v-if="!hideQuotes"
       :quotes="details.quotes"
       :highlight="highlight"
       :list-key="`${entryKey} ${quotesKey}`"

@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, useTemplateRef } from 'vue'
 import QuestionScreen from './components/QuestionScreen.vue'
 import QuizSummaryScreen from './components/QuizSummaryScreen.vue'
 import QuoteBrowserScreen from './components/QuoteBrowserScreen.vue'
+import QuotePickerScreen from './components/QuotePickerScreen.vue'
 import QuoteSummaryScreen from './components/QuoteSummaryScreen.vue'
 import RecapDetailsScreen from './components/RecapDetailsScreen.vue'
 import RecapScreen from './components/RecapScreen.vue'
@@ -65,6 +66,10 @@ function disable(page: Element) {
           v-else-if="store.screen === 'recap'"
           :slide="store.recap[store.recapIndex]!"
           :is-last="store.recapIndex + 1 === store.recap.length"
+        />
+        <QuotePickerScreen
+          v-else-if="store.screen === 'quote-picker'"
+          :quiz-export="store.quizExport"
         />
         <QuoteBrowserScreen
           v-else-if="store.screen === 'quote-browser'"

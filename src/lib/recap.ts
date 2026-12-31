@@ -465,7 +465,7 @@ function rank(items: readonly Unranked[], minCount = 1) {
   return { all, entries: all.filter(({ count }) => count >= minCount).slice(0, RANKING_SIZE) }
 }
 
-function rankPeople(people: readonly Person[], getCount: (person: Person) => number) {
+export function rankPeople(people: readonly Person[], getCount: (person: Person) => number) {
   return rank(people.map((person) => ({ person, headline: person.name, count: getCount(person) })))
 }
 

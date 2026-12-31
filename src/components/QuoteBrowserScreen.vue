@@ -10,12 +10,18 @@ const props = defineProps<{ quizExport: QuizExport }>()
 
 const nextButton = useTemplateRef('nextButton')
 const index = ref(0)
-const quotes = computed(() => sortByTime(props.quizExport.quotes))
+/** Null if these are everyone's quotes. */
+const personId = store.browsedPersonId
+const quotes = computed(() =>
+  sortByTime(
+    props.quizExport.quotes.filter((quote) => personId === null || quote.person_id === personId),
+  ),
+)
 const quote = computed(() => quotes.value[index.value]!)
 const isLast = computed(() => index.value + 1 === quotes.value.length)
 
 function close() {
-  store.screen = 'quote-summary'
+  store.screen = 'quote-picker'
 }
 
 function previous() {
@@ -45,8 +51,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, { capture: tr
 
 <template>
   <div class="top-bar">
-    <p>Quote {{ index + 1 }} of {{ quotes.length }}</p>
-    <button type="button" @click="close">Back to recap</button>
+    <button type="button" @click="close">Back to people</button>
   </div>
 
   <!-- Fills the free space, so the buttons stay put from quote to quote. -->
@@ -56,6 +61,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, { capture: tr
 
   <div class="actions">
     <button type="button" :disabled="index === 0" @click="previous">Previous</button>
+    <!-- Always has room for the highest number, so the buttons stay put. -->
+    <p class="count" :style="{ minWidth: `${2 * String(quotes.length).length + 1}ch` }">
+      {{ index + 1 }}/{{ quotes.length }}
+    </p>
     <button
       ref="nextButton"
       v-focus
@@ -63,12 +72,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, { capture: tr
       class="primary"
       @click="isLast ? close() : next()"
     >
-      {{ isLast ? 'Back to recap' : 'Next' }}
+      {{ isLast ? 'Back to people' : 'Next' }}
     </button>
   </div>
 </template>
 
 <style scoped>
+.count {
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .quote {
   display: flex;
   flex: 1;

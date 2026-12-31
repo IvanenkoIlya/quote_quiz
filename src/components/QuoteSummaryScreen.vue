@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { vFocus } from '../lib/focus'
 import { quotedPeople } from '../lib/quiz'
 import { createRecap, getSlideId, summarize } from '../lib/recap'
-import { changeFiles, openDetails, store } from '../store'
+import { openDetails, openQuotePicker, store } from '../store'
 import type { QuizExport } from '../types/quiz-export'
 import RankingAvatar from './RankingAvatar.vue'
 
@@ -63,10 +63,10 @@ store.details = null
     </section>
   </div>
   <div class="actions">
-    <button type="button" @click="changeFiles">Change files</button>
-    <button type="button" @click="store.screen = 'quote-browser'">Browse every quote</button>
-    <button v-focus="!openedId" type="button" class="primary" @click="store.screen = 'settings'">
-      Play again
+    <!-- <button type="button" @click="changeFiles">Change files</button> -->
+    <button type="button" @click="store.screen = 'settings'">Play again</button>
+    <button v-focus="!openedId" type="button" class="primary" @click="openQuotePicker">
+      View quotes
     </button>
   </div>
 </template>

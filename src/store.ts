@@ -14,6 +14,7 @@ export type Screen =
   | 'recap'
   | 'quote-summary'
   | 'recap-details'
+  | 'quote-picker'
   | 'quote-browser'
 
 interface LoadedFile<T> {
@@ -48,6 +49,8 @@ export const store = reactive({
   recapIndex: 0,
   /** The part of the recap that's shown in full. */
   details: null as DetailedSlide | null,
+  /** Whose quotes to browse, by id. Null for everyone's. */
+  browsedPersonId: null as string | null,
 })
 
 export function openExport(
@@ -108,6 +111,16 @@ export function nextSlide() {
 
 export function endRecap() {
   store.screen = 'quote-summary'
+}
+
+export function openQuotePicker() {
+  store.browsedPersonId = null
+  store.screen = 'quote-picker'
+}
+
+export function browseQuotes(personId: string | null) {
+  store.browsedPersonId = personId
+  store.screen = 'quote-browser'
 }
 
 export function openDetails(slide: DetailedSlide) {
