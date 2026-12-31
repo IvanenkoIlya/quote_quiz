@@ -151,7 +151,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <h1>Quote Quiz</h1>
+  <h1>Quote Recap</h1>
 
   <div class="files">
     <section
